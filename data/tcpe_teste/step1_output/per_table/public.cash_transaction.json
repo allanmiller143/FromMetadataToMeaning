@@ -1,0 +1,215 @@
+{
+  "schema": "public",
+  "table_name": "cash_transaction",
+  "row_count": 265030,
+  "primary_key": [
+    "ct_t_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_cash_transaction_t",
+      "constrained_columns": [
+        "ct_t_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "trade",
+      "referred_columns": [
+        "t_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "ct_t_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 265030,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 200000000145565.97,
+          "min": 200000000000001.0,
+          "max": 200000000290880.0,
+          "stddev": 83967.76504341
+        },
+        "sample_values": [
+          "200000000000001",
+          "200000000000002",
+          "200000000000003",
+          "200000000000004",
+          "200000000000005",
+          "200000000000006",
+          "200000000000007",
+          "200000000000008",
+          "200000000000009",
+          "200000000000010",
+          "200000000000011",
+          "200000000000012",
+          "200000000000014",
+          "200000000000015",
+          "200000000000016"
+        ]
+      }
+    },
+    {
+      "name": "ct_dts",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 264936,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "2005-01-03 09:00:02.620000",
+          "2005-01-03 09:00:03.537000",
+          "2005-01-03 09:00:03.543000",
+          "2005-01-03 09:00:05.017000",
+          "2005-01-03 09:00:07.449000",
+          "2005-01-03 09:00:08.216000",
+          "2005-01-03 09:00:09.629000",
+          "2005-01-03 09:00:10.418000",
+          "2005-01-03 09:00:11.099000",
+          "2005-01-03 09:00:15.060000",
+          "2005-01-03 09:00:15.150000",
+          "2005-01-03 09:00:16.496000",
+          "2005-01-03 09:00:19.282000",
+          "2005-01-03 09:00:19.643000",
+          "2005-01-03 09:00:21.188000"
+        ]
+      }
+    },
+    {
+      "name": "ct_amt",
+      "type": "NUMERIC(10, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 101328,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 869.1627413123043,
+          "min": -24101.0,
+          "max": 23939.9,
+          "stddev": 11426.48261995
+        },
+        "frequent_values": [
+          {
+            "value": "2078.97",
+            "count": 28
+          },
+          {
+            "value": "2452.62",
+            "count": 25
+          },
+          {
+            "value": "2467.57",
+            "count": 25
+          },
+          {
+            "value": "2117.83",
+            "count": 24
+          },
+          {
+            "value": "2194.55",
+            "count": 24
+          }
+        ],
+        "sample_values": [
+          "2892.20",
+          "-4328.80",
+          "2438.18",
+          "-5144.39",
+          "10058.19",
+          "5526.05",
+          "10145.91",
+          "-5562.65",
+          "-4983.83",
+          "10694.85",
+          "9845.92",
+          "-18882.78",
+          "-5385.49",
+          "-8825.13",
+          "-4353.84"
+        ]
+      }
+    },
+    {
+      "name": "ct_name",
+      "type": "VARCHAR(100)",
+      "nullable": true,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 63381,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "Market-Sell 400 shares of PREF_A of Q-Med, Inc.",
+            "count": 23
+          },
+          {
+            "value": "Market-Buy 400 shares of COMMON of HNC Software, Inc.",
+            "count": 21
+          },
+          {
+            "value": "Market-Sell 800 shares of PREF_B of Forbes Medi-Tech, Inc.",
+            "count": 21
+          },
+          {
+            "value": "Market-Sell 100 shares of PREF_A of Brookline Bancorp, Inc.",
+            "count": 21
+          },
+          {
+            "value": "Market-Sell 800 shares of COMMON of Grupo Iusacell S.A. de C.V.",
+            "count": 21
+          }
+        ],
+        "sample_values": [
+          "Limit-Buy 400 shares of COMMON of Chartered Semiconductor Manufacturing Limited",
+          "Limit-Buy 400 shares of COMMON of DSL.net, Inc.",
+          "Limit-Sell 200 shares of COMMON of Alamo Group, Inc.",
+          "Market-Buy 100 shares of COMMON of Broadcom Corporation",
+          "Stop-Loss 400 shares of COMMON of Isramco, Inc.",
+          "Market-Buy 800 shares of COMMON of Covista Communications, Inc.",
+          "Limit-Buy 400 shares of COMMON of Annaly Mortgage Management, Inc.",
+          "Market-Buy 400 shares of COMMON of Apogee Technology, Inc.",
+          "Market-Buy 100 shares of PREF_C of Home Loan Financial Corporation",
+          "Market-Sell 200 shares of PREF_C of Telefonica S.A.",
+          "Limit-Sell 100 shares of COMMON of Juniper Networks, Inc.",
+          "Stop-Loss 100 shares of COMMON of Century Telephone Enterprises, Inc.",
+          "Market-Sell 400 shares of PREF_B of Weider Nutrition International, Inc.",
+          "Market-Sell 800 shares of PREF_A of Weyco Group, Inc.",
+          "Stop-Loss 800 shares of COMMON of Hatteras Income Securities, Inc."
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "ct_t_id": 200000000000002,
+      "ct_dts": "2005-01-03 09:00:02.620000",
+      "ct_amt": 4899.78,
+      "ct_name": "Market-Sell 200 shares of COMMON of LSI Logic Corporation"
+    },
+    {
+      "ct_t_id": 200000000000003,
+      "ct_dts": "2005-01-03 09:00:03.537000",
+      "ct_amt": 5310.3,
+      "ct_name": "Market-Sell 200 shares of PREF_B of Petro-Canada"
+    },
+    {
+      "ct_t_id": 200000000000001,
+      "ct_dts": "2005-01-03 09:00:03.543000",
+      "ct_amt": 5069.08,
+      "ct_name": "Market-Sell 200 shares of COMMON of Industriforvaltnings AB Kinnevik"
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 4.12,
+    "processed_at": "2026-12-07T18:48:59.031887",
+    "attempt": 1
+  }
+}

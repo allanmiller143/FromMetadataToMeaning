@@ -11,7 +11,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from textwrap import shorten, wrap
 import plotly.graph_objects as go
-from dotenv import load_dotenv
+from dotenv import load_dotenv, dotenv_values
 from openai import OpenAI
 from minisom import MiniSom
 from sklearn.metrics.pairwise import cosine_similarity
@@ -31,7 +31,24 @@ random.seed(SEED)
 np.random.seed(SEED)
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT_DIR / "data" / "tpce"
+# Base selecionada pelo Streamlit ou pelo .env
+DATASET = (
+    os.getenv("ESQUEMAPA_DATASET")
+    or dotenv_values(ROOT_DIR / ".env").get("ESQUEMAPA_DATASET")
+)
+
+if not DATASET:
+    raise ValueError(
+        "Nenhuma base selecionada. "
+        "Utilize o Streamlit ou configure ESQUEMAPA_DATASET no .env."
+    )
+
+if DATASET in {".", ".."} or not all(
+    c.isalnum() or c in "-_" for c in DATASET
+):
+    raise ValueError("Nome de dataset inválido.")
+
+DATA_DIR = ROOT_DIR / "data" / DATASET
 INPUT_DIR = DATA_DIR / "step3_output"
 OUTPUT_DIR = DATA_DIR / "step5_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

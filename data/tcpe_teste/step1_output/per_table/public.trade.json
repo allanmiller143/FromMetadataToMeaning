@@ -1,0 +1,737 @@
+{
+  "schema": "public",
+  "table_name": "trade",
+  "row_count": 288000,
+  "primary_key": [
+    "t_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_trade_ca",
+      "constrained_columns": [
+        "t_ca_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "customer_account",
+      "referred_columns": [
+        "ca_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_trade_s",
+      "constrained_columns": [
+        "t_s_symb"
+      ],
+      "referred_schema": "public",
+      "referred_table": "security",
+      "referred_columns": [
+        "s_symb"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_trade_tt",
+      "constrained_columns": [
+        "t_tt_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "trade_type",
+      "referred_columns": [
+        "tt_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "t_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 288000,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 200000000145440.5,
+          "min": 200000000000001.0,
+          "max": 200000000290880.0,
+          "stddev": 83969.96898238
+        },
+        "sample_values": [
+          "200000000000001",
+          "200000000000002",
+          "200000000000003",
+          "200000000000004",
+          "200000000000005",
+          "200000000000006",
+          "200000000000007",
+          "200000000000008",
+          "200000000000009",
+          "200000000000010",
+          "200000000000011",
+          "200000000000012",
+          "200000000000013",
+          "200000000000014",
+          "200000000000015"
+        ]
+      }
+    },
+    {
+      "name": "t_dts",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 287884,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "2005-01-03 09:00:02.620000",
+          "2005-01-03 09:00:03.537000",
+          "2005-01-03 09:00:03.543000",
+          "2005-01-03 09:00:05.017000",
+          "2005-01-03 09:00:07.449000",
+          "2005-01-03 09:00:08.216000",
+          "2005-01-03 09:00:09.629000",
+          "2005-01-03 09:00:10.418000",
+          "2005-01-03 09:00:11.099000",
+          "2005-01-03 09:00:15.060000",
+          "2005-01-03 09:00:15.150000",
+          "2005-01-03 09:00:16.496000",
+          "2005-01-03 09:00:18.691000",
+          "2005-01-03 09:00:19.282000",
+          "2005-01-03 09:00:19.643000"
+        ]
+      }
+    },
+    {
+      "name": "t_st_id",
+      "type": "CHAR(4)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "CMPT",
+            "count": 288000
+          }
+        ],
+        "sample_values": [
+          "CMPT"
+        ]
+      }
+    },
+    {
+      "name": "t_tt_id",
+      "type": "CHAR(3)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 5,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "TMS",
+            "count": 86537
+          },
+          {
+            "value": "TMB",
+            "count": 86290
+          },
+          {
+            "value": "TLB",
+            "count": 57616
+          },
+          {
+            "value": "TLS",
+            "count": 28952
+          },
+          {
+            "value": "TSL",
+            "count": 28605
+          }
+        ],
+        "sample_values": [
+          "TLB",
+          "TLS",
+          "TMB",
+          "TMS",
+          "TSL"
+        ]
+      }
+    },
+    {
+      "name": "t_is_cash",
+      "type": "BOOLEAN",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 2,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "True",
+            "count": 265030
+          },
+          {
+            "value": "False",
+            "count": 22970
+          }
+        ],
+        "sample_values": [
+          "False",
+          "True"
+        ]
+      }
+    },
+    {
+      "name": "t_s_symb",
+      "type": "CHAR(15)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 3425,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "BRKLPRA        ",
+            "count": 199
+          },
+          {
+            "value": "GGCPRA         ",
+            "count": 197
+          },
+          {
+            "value": "GFED           ",
+            "count": 197
+          },
+          {
+            "value": "FAST           ",
+            "count": 191
+          },
+          {
+            "value": "CEL            ",
+            "count": 189
+          }
+        ],
+        "sample_values": [
+          "A              ",
+          "AA             ",
+          "AACB           ",
+          "AACBPRA        ",
+          "AACBPRB        ",
+          "AALA           ",
+          "AAME           ",
+          "AANB           ",
+          "AANBPRA        ",
+          "AANBPRB        ",
+          "AAPL           ",
+          "AAUK           ",
+          "ABAX           ",
+          "ABBK           ",
+          "ABCW           "
+        ]
+      }
+    },
+    {
+      "name": "t_qty",
+      "type": "INTEGER",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 4,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 375.1694444444444,
+          "min": 100.0,
+          "max": 800.0,
+          "stddev": 268.193439587197
+        },
+        "frequent_values": [
+          {
+            "value": "200",
+            "count": 72230
+          },
+          {
+            "value": "800",
+            "count": 72114
+          },
+          {
+            "value": "100",
+            "count": 71836
+          },
+          {
+            "value": "400",
+            "count": 71820
+          }
+        ],
+        "sample_values": [
+          "100",
+          "200",
+          "400",
+          "800"
+        ]
+      }
+    },
+    {
+      "name": "t_bid_price",
+      "type": "NUMERIC(8, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1001,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 24.998555694444445,
+          "min": 20.0,
+          "max": 30.0,
+          "stddev": 2.887650043570028
+        },
+        "frequent_values": [
+          {
+            "value": "21.98",
+            "count": 349
+          },
+          {
+            "value": "29.90",
+            "count": 345
+          },
+          {
+            "value": "26.49",
+            "count": 345
+          },
+          {
+            "value": "29.35",
+            "count": 340
+          },
+          {
+            "value": "20.93",
+            "count": 338
+          }
+        ],
+        "sample_values": [
+          "20.00",
+          "20.01",
+          "20.02",
+          "20.03",
+          "20.04",
+          "20.05",
+          "20.06",
+          "20.07",
+          "20.08",
+          "20.09",
+          "20.10",
+          "20.11",
+          "20.12",
+          "20.13",
+          "20.14"
+        ]
+      }
+    },
+    {
+      "name": "t_ca_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 5000,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 43000004994.537506,
+          "min": 43000000001.0,
+          "max": 43000009994.0,
+          "stddev": 2883.595756881004
+        },
+        "frequent_values": [
+          {
+            "value": "43000004021",
+            "count": 232
+          },
+          {
+            "value": "43000006771",
+            "count": 204
+          },
+          {
+            "value": "43000002781",
+            "count": 203
+          },
+          {
+            "value": "43000000301",
+            "count": 197
+          },
+          {
+            "value": "43000001242",
+            "count": 197
+          }
+        ],
+        "sample_values": [
+          "43000000001",
+          "43000000002",
+          "43000000003",
+          "43000000004",
+          "43000000005",
+          "43000000006",
+          "43000000011",
+          "43000000012",
+          "43000000013",
+          "43000000014",
+          "43000000015",
+          "43000000016",
+          "43000000017",
+          "43000000018",
+          "43000000021"
+        ]
+      }
+    },
+    {
+      "name": "t_exec_name",
+      "type": "VARCHAR(49)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1000,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "Priscilla Cordia",
+            "count": 538
+          },
+          {
+            "value": "Amy Bosque",
+            "count": 519
+          },
+          {
+            "value": "Jose Cogill",
+            "count": 518
+          },
+          {
+            "value": "Phyllis Millson",
+            "count": 517
+          },
+          {
+            "value": "Livia Schewe",
+            "count": 517
+          }
+        ],
+        "sample_values": [
+          "Aaron Niglio",
+          "Aaron Schrupp",
+          "Adam Angelos",
+          "Adolfo Tyl",
+          "Albertina Hustead",
+          "Alease Onishi",
+          "Alex Falsetti",
+          "Alex Falvo",
+          "Alexander Canterberry",
+          "Alexander Nusser",
+          "Alexis Forman",
+          "Alfred Credle",
+          "Alfredo Larriva",
+          "Alice Juul",
+          "Allan Furnas"
+        ]
+      }
+    },
+    {
+      "name": "t_trade_price",
+      "type": "NUMERIC(8, 2)",
+      "nullable": true,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1001,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 24.66501388888889,
+          "min": 20.0,
+          "max": 30.0,
+          "stddev": 2.870332045342934
+        },
+        "frequent_values": [
+          {
+            "value": "20.01",
+            "count": 435
+          },
+          {
+            "value": "20.02",
+            "count": 416
+          },
+          {
+            "value": "20.25",
+            "count": 414
+          },
+          {
+            "value": "20.60",
+            "count": 397
+          },
+          {
+            "value": "20.16",
+            "count": 397
+          }
+        ],
+        "sample_values": [
+          "20.00",
+          "20.01",
+          "20.02",
+          "20.03",
+          "20.04",
+          "20.05",
+          "20.06",
+          "20.07",
+          "20.08",
+          "20.09",
+          "20.10",
+          "20.11",
+          "20.12",
+          "20.13",
+          "20.14"
+        ]
+      }
+    },
+    {
+      "name": "t_chrg",
+      "type": "NUMERIC(10, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 8,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4.2159409722222225,
+          "min": 2.5,
+          "max": 6.5,
+          "stddev": 1.0508346868383875
+        },
+        "frequent_values": [
+          {
+            "value": "4.50",
+            "count": 103727
+          },
+          {
+            "value": "5.00",
+            "count": 68724
+          },
+          {
+            "value": "2.50",
+            "count": 52154
+          },
+          {
+            "value": "3.00",
+            "count": 26160
+          },
+          {
+            "value": "5.50",
+            "count": 17227
+          }
+        ],
+        "sample_values": [
+          "2.50",
+          "3.00",
+          "3.50",
+          "4.50",
+          "5.00",
+          "5.50",
+          "6.00",
+          "6.50"
+        ]
+      }
+    },
+    {
+      "name": "t_comm",
+      "type": "NUMERIC(10, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 7103,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 29.449322847222223,
+          "min": 6.4,
+          "max": 96.0,
+          "stddev": 19.32328045584857
+        },
+        "frequent_values": [
+          {
+            "value": "8.92",
+            "count": 234
+          },
+          {
+            "value": "8.04",
+            "count": 230
+          },
+          {
+            "value": "9.22",
+            "count": 227
+          },
+          {
+            "value": "9.24",
+            "count": 227
+          },
+          {
+            "value": "9.04",
+            "count": 224
+          }
+        ],
+        "sample_values": [
+          "6.40",
+          "6.41",
+          "6.42",
+          "6.43",
+          "6.44",
+          "6.45",
+          "6.46",
+          "6.47",
+          "6.48",
+          "6.49",
+          "6.50",
+          "6.51",
+          "6.52",
+          "6.53",
+          "6.54"
+        ]
+      }
+    },
+    {
+      "name": "t_tax",
+      "type": "NUMERIC(10, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 31536,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 72.89971416666667,
+          "min": 0.0,
+          "max": 5344.88,
+          "stddev": 263.118039208237
+        },
+        "frequent_values": [
+          {
+            "value": "0.00",
+            "count": 235548
+          },
+          {
+            "value": "57.60",
+            "count": 24
+          },
+          {
+            "value": "14.08",
+            "count": 20
+          },
+          {
+            "value": "10.24",
+            "count": 17
+          },
+          {
+            "value": "68.16",
+            "count": 15
+          }
+        ],
+        "sample_values": [
+          "0.00",
+          "0.16",
+          "0.18",
+          "0.28",
+          "0.30",
+          "0.31",
+          "0.32",
+          "0.34",
+          "0.36",
+          "0.37",
+          "0.39",
+          "0.41",
+          "0.42",
+          "0.43",
+          "0.44"
+        ]
+      }
+    },
+    {
+      "name": "t_lifo",
+      "type": "BOOLEAN",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 2,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "False",
+            "count": 187456
+          },
+          {
+            "value": "True",
+            "count": 100544
+          }
+        ],
+        "sample_values": [
+          "False",
+          "True"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "t_id": 200000000000002,
+      "t_dts": "2005-01-03 09:00:02.620000",
+      "t_st_id": "CMPT",
+      "t_tt_id": "TMS",
+      "t_is_cash": true,
+      "t_s_symb": "LSI            ",
+      "t_qty": 200,
+      "t_bid_price": 24.62,
+      "t_ca_id": 43000002952,
+      "t_exec_name": "Paul Folta",
+      "t_trade_price": 24.61,
+      "t_chrg": 4.5,
+      "t_comm": 17.72,
+      "t_tax": 0.0,
+      "t_lifo": false
+    },
+    {
+      "t_id": 200000000000003,
+      "t_dts": "2005-01-03 09:00:03.537000",
+      "t_st_id": "CMPT",
+      "t_tt_id": "TMS",
+      "t_is_cash": true,
+      "t_s_symb": "PCZPRB         ",
+      "t_qty": 200,
+      "t_bid_price": 26.68,
+      "t_ca_id": 43000006571,
+      "t_exec_name": "Charles Wineland",
+      "t_trade_price": 26.67,
+      "t_chrg": 4.5,
+      "t_comm": 19.2,
+      "t_tax": 0.0,
+      "t_lifo": false
+    },
+    {
+      "t_id": 200000000000001,
+      "t_dts": "2005-01-03 09:00:03.543000",
+      "t_st_id": "CMPT",
+      "t_tt_id": "TMS",
+      "t_is_cash": true,
+      "t_s_symb": "KVIK           ",
+      "t_qty": 200,
+      "t_bid_price": 25.44,
+      "t_ca_id": 43000009541,
+      "t_exec_name": "Franklin Kosky",
+      "t_trade_price": 25.48,
+      "t_chrg": 4.5,
+      "t_comm": 22.42,
+      "t_tax": 0.0,
+      "t_lifo": false
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 13.78,
+    "processed_at": "2026-12-07T18:49:36.702907",
+    "attempt": 1
+  }
+}

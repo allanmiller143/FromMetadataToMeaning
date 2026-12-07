@@ -21,6 +21,8 @@ import json
 import sys
 from pathlib import Path
 from datetime import datetime
+import os
+from dotenv import dotenv_values
 
 from anonymize_metadata import anonymize_metadata_data, generate_report as generate_anon_report
 
@@ -176,13 +178,43 @@ def main():
     # sensitive_columns.json de forma independente de onde o comando
     # for executado (mesma convenção do anonymize_metadata.py).
     SCRIPT_DIR = Path(__file__).resolve().parent
+    ROOT_DIR = Path(__file__).resolve().parents[2]
+
+    DATASET = (
+        os.getenv("ESQUEMAPA_DATASET")
+        or dotenv_values(ROOT_DIR / ".env").get("ESQUEMAPA_DATASET")
+    )
+
+    if not DATASET:
+        raise ValueError("Nenhuma base selecionada.")
+
+    if DATASET in {".", ".."} or not all(
+        c.isalnum() or c in "-_" for c in DATASET
+    ):
+        raise ValueError("Nome de dataset inválido.")
+
+    DATA_DIR = ROOT_DIR / "data" / DATASET
 
     # Configurações padrão
-    input_file = "./data/tpce/step1_output/metadata.json"
-    output_file = "./data/tpce/step2_output/metadata.json"
-    filter_report_file = "./data/tpce/step2_output/relatorio_filtragem.md"
-    anon_report_file = "./data/tpce/step2_output/relatorio_anonimizacao.md"
-    config_file = str(SCRIPT_DIR / "sensitive_columns.json")
+    input_file = str(
+        DATA_DIR / "step1_output" / "metadata.json"
+    )
+
+    output_file = str(
+        DATA_DIR / "step2_output" / "metadata.json"
+    )
+
+    filter_report_file = str(
+        DATA_DIR / "step2_output" / "relatorio_filtragem.md"
+    )
+
+    anon_report_file = str(
+        DATA_DIR / "step2_output" / "relatorio_anonimizacao.md"
+    )
+
+    config_file = str(
+        SCRIPT_DIR / "sensitive_columns.json"
+    )
 
     # Verificar argumentos da linha de comando
     if len(sys.argv) > 1:

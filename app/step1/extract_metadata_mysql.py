@@ -4,12 +4,11 @@ import json
 import urllib.parse
 from pathlib import Path
 from datetime import datetime
-
 import pandas as pd
-from dotenv import load_dotenv
+from dotenv import load_dotenv, dotenv_values
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import SQLAlchemyError
-
+from sqlalchemy.engine import URL
 # =========================================================
 # Configurações e conexão (MySQL)
 # =========================================================
@@ -24,8 +23,14 @@ MYSQL_DB = os.getenv("MYSQL_DB")
 if not MYSQL_USER or MYSQL_PASS is None or not MYSQL_DB:
     raise ValueError("Defina MYSQL_USER, MYSQL_PASS e MYSQL_DB no arquivo .env")
 
-MYSQL_PASS_ENC = urllib.parse.quote_plus(MYSQL_PASS)
-conn_string = f"mysql+pymysql://{MYSQL_USER}:{MYSQL_PASS_ENC}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}"
+conn_string = URL.create(
+    drivername="mysql+pymysql",
+    username=MYSQL_USER,
+    password=MYSQL_PASS,
+    host=MYSQL_HOST,
+    port=int(MYSQL_PORT),
+    database=MYSQL_DB
+)
 
 # =========================================================
 # Flags de controle (mesmas)
@@ -43,7 +48,24 @@ try:
 except Exception:
     ROOT_DIR = Path.cwd()
 
-DATA_DIR = ROOT_DIR / "data" / "magento2"
+# Base selecionada pelo Streamlit ou pelo .env
+DATASET = (
+    os.getenv("ESQUEMAPA_DATASET")
+    or dotenv_values(ROOT_DIR / ".env").get("ESQUEMAPA_DATASET")
+)
+
+if not DATASET:
+    raise ValueError(
+        "Nenhuma base selecionada. "
+        "Utilize o Streamlit ou configure ESQUEMAPA_DATASET no .env."
+    )
+
+if DATASET in {".", ".."} or not all(
+    c.isalnum() or c in "-_" for c in DATASET
+):
+    raise ValueError("Nome de dataset inválido.")
+
+DATA_DIR = ROOT_DIR / "data" / DATASET
 OUTPUT_DIR = DATA_DIR / "step1_output"
 PER_TABLE_DIR = OUTPUT_DIR / "per_table"
 
@@ -185,20 +207,19 @@ def save_progress(state, total_tables, current_run_started_at, current_run_wall_
 # =========================================================
 def connect(engine_str):
     try:
-        engine = create_engine(engine_str, pool_pre_ping=True)
-        return engine
-    except SQLAlchemyError as e:
-        print("Erro ao criar engine:", e)
-        raise
+        print("Iniciando conexão com o banco...", flush=True)
 
-def list_tables(inspector):
-    tables = []
-    for schema in inspector.get_schema_names():
-        if schema in ("mysql", "information_schema", "performance_schema", "sys"):
-            continue
-        for tbl in inspector.get_table_names(schema=schema):
-            tables.append((schema, tbl))
-    return sorted(tables, key=lambda x: (x[0], x[1]))
+        engine = create_engine(
+            engine_str,
+            pool_pre_ping=True,
+            connect_args={"connect_timeout": 10}
+        )
+
+        return engine
+
+    except SQLAlchemyError as e:
+        print("Erro ao criar engine:", e, flush=True)
+        raise
 
 # =========================================================
 # Estatísticas avançadas de coluna (adaptado para MySQL)

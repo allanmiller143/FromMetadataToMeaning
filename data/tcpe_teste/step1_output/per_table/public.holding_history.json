@@ -1,0 +1,241 @@
+{
+  "schema": "public",
+  "table_name": "holding_history",
+  "row_count": 348721,
+  "primary_key": [
+    "hh_t_id",
+    "hh_h_t_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_holding_history_t1",
+      "constrained_columns": [
+        "hh_h_t_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "trade",
+      "referred_columns": [
+        "t_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_holding_history_t2",
+      "constrained_columns": [
+        "hh_t_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "trade",
+      "referred_columns": [
+        "t_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "hh_h_t_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 201146,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 200000000118602.6,
+          "min": 200000000000001.0,
+          "max": 200000000290879.0,
+          "stddev": 82010.08555052
+        },
+        "sample_values": [
+          "200000000031860",
+          "200000000185090",
+          "200000000044986",
+          "200000000132484",
+          "200000000222600",
+          "200000000094603",
+          "200000000121171",
+          "200000000003975",
+          "200000000000217",
+          "200000000084002",
+          "200000000007697",
+          "200000000140557",
+          "200000000137548",
+          "200000000013609",
+          "200000000085369"
+        ]
+      }
+    },
+    {
+      "name": "hh_t_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 288000,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 200000000149640.7,
+          "min": 200000000000001.0,
+          "max": 200000000290880.0,
+          "stddev": 83154.96572089
+        },
+        "sample_values": [
+          "200000000000001",
+          "200000000000002",
+          "200000000000003",
+          "200000000000004",
+          "200000000000005",
+          "200000000000006",
+          "200000000000007",
+          "200000000000008",
+          "200000000000009",
+          "200000000000010",
+          "200000000000011",
+          "200000000000012",
+          "200000000000013",
+          "200000000000014",
+          "200000000000015"
+        ]
+      }
+    },
+    {
+      "name": "hh_before_qty",
+      "type": "INTEGER",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 17,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 0.16574854970019012,
+          "min": -800.0,
+          "max": 800.0,
+          "stddev": 284.316122155303
+        },
+        "frequent_values": [
+          {
+            "value": "0",
+            "count": 201146
+          },
+          {
+            "value": "100",
+            "count": 18045
+          },
+          {
+            "value": "-100",
+            "count": 17800
+          },
+          {
+            "value": "200",
+            "count": 16912
+          },
+          {
+            "value": "-200",
+            "count": 16845
+          }
+        ],
+        "sample_values": [
+          "-800",
+          "-700",
+          "-600",
+          "-500",
+          "-400",
+          "-300",
+          "-200",
+          "-100",
+          "0",
+          "100",
+          "200",
+          "300",
+          "400",
+          "500",
+          "600"
+        ]
+      }
+    },
+    {
+      "name": "hh_after_qty",
+      "type": "INTEGER",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 17,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": -0.5104367101493744,
+          "min": -800.0,
+          "max": 800.0,
+          "stddev": 379.2797729886
+        },
+        "frequent_values": [
+          {
+            "value": "0",
+            "count": 88438
+          },
+          {
+            "value": "100",
+            "count": 31700
+          },
+          {
+            "value": "-100",
+            "count": 31675
+          },
+          {
+            "value": "-200",
+            "count": 30124
+          },
+          {
+            "value": "200",
+            "count": 29925
+          }
+        ],
+        "sample_values": [
+          "-800",
+          "-700",
+          "-600",
+          "-500",
+          "-400",
+          "-300",
+          "-200",
+          "-100",
+          "0",
+          "100",
+          "200",
+          "300",
+          "400",
+          "500",
+          "600"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "hh_h_t_id": 200000000000002,
+      "hh_t_id": 200000000000002,
+      "hh_before_qty": 0,
+      "hh_after_qty": -200
+    },
+    {
+      "hh_h_t_id": 200000000000003,
+      "hh_t_id": 200000000000003,
+      "hh_before_qty": 0,
+      "hh_after_qty": -200
+    },
+    {
+      "hh_h_t_id": 200000000000001,
+      "hh_t_id": 200000000000001,
+      "hh_before_qty": 0,
+      "hh_after_qty": -200
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 2.65,
+    "processed_at": "2026-12-07T18:49:17.545005",
+    "attempt": 1
+  }
+}

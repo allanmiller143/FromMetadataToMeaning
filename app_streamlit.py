@@ -4,11 +4,11 @@ import queue
 import subprocess
 from pathlib import Path
 from threading import Thread
-
 import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
-
+import os
+import re
 
 # =========================================================
 # CONFIG
@@ -55,8 +55,9 @@ def run_script(
     script_path,
     args=None,
     live_output=True,
-    progress_bar=None,  # None => não mostra barra
-    status_container=None,  # pode ser None
+    progress_bar=None,
+    status_container=None,
+    extra_env=None,
 ):
     """
     Executa um script externo com barra de progresso opcional.
@@ -71,6 +72,14 @@ def run_script(
 
     if args:
         cmd.extend([str(a) for a in args])
+
+    # Configurações transmitidas ao script
+    script_env = os.environ.copy()
+
+    script_env["ESQUEMAPA_DATASET"] = selected_dataset
+
+    if extra_env:
+        script_env.update(extra_env)
 
     # Saída em blocos de código
     output_container = st.empty()
@@ -98,6 +107,7 @@ def run_script(
             errors="replace",
             cwd=str(ROOT_DIR),
             bufsize=1,
+            env=script_env,
         )
 
         stdout_thread = Thread(
@@ -212,6 +222,9 @@ def run_script(
                 except Exception:
                     pass
                 return False
+        # Aguarda a leitura das mensagens finais do subprocesso
+        stdout_thread.join(timeout=2)
+        stderr_thread.join(timeout=2)
 
         # Drenar filas restantes
         while True:
@@ -272,10 +285,72 @@ def run_script(
 # =========================================================
 st.sidebar.title("EsqueMapa")
 
-# Seleção de Dataset
-datasets = ["magento2", "teixeira", "nhanes", 'tpce']
-selected_dataset = st.sidebar.selectbox("Selecione o Dataset:", datasets)
-DATA_DIR = ROOT_DIR / "data" / selected_dataset
+# =========================================================
+# DATASETS
+# =========================================================
+DATA_ROOT = ROOT_DIR / "data"
+DATA_ROOT.mkdir(parents=True, exist_ok=True)
+
+# Detecta automaticamente as bases existentes
+datasets = sorted([
+    folder.name
+    for folder in DATA_ROOT.iterdir()
+    if folder.is_dir()
+    and not folder.name.startswith(".")
+])
+
+# Cadastro de nova base
+with st.sidebar.expander("Adicionar nova base"):
+    new_dataset = st.text_input(
+        "Nome da base",
+        placeholder="ex: adventureworks"
+    )
+
+    if st.button("Criar base", use_container_width=True):
+
+        name = new_dataset.strip()
+
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", name):
+            st.error(
+                "Utilize apenas letras, números, "
+                "hífens e underscores."
+            )
+
+        elif (DATA_ROOT / name).exists():
+            st.warning("Essa base já existe.")
+
+        else:
+            (DATA_ROOT / name).mkdir()
+
+            st.session_state["new_dataset_selection"] = name
+            st.rerun()
+
+# Verifica se existem bases
+if not datasets:
+    st.info("Crie uma base de dados para começar.")
+    st.stop()
+
+# Seleciona automaticamente uma base recém-criada
+if "new_dataset_selection" in st.session_state:
+    st.session_state["dataset_selector"] = (
+        st.session_state.pop("new_dataset_selection")
+    )
+
+selected_dataset = st.sidebar.selectbox(
+    "Selecione o Dataset:",
+    datasets,
+    key="dataset_selector"
+)
+
+DATA_DIR = DATA_ROOT / selected_dataset
+
+# =========================================================
+# CONFIGURAÇÕES POR DATASET
+# =========================================================
+if "dataset_connections" not in st.session_state:
+    st.session_state["dataset_connections"] = {}
+
+dataset_connections = st.session_state["dataset_connections"]
 
 step5_output_dir = DATA_DIR / "step5_output"
 
@@ -304,6 +379,7 @@ else:
         "Informações Gerais",
     ]
 
+steps.insert(0, "0. Configurações")
 step = st.sidebar.radio("Selecione o Step:", steps)
 
 # =========================================================
@@ -401,42 +477,365 @@ não apenas o resultado final, mas também como a informação é transformada a
 """
     )
 
+
+# =========================================================
+# STEP 0
+# =========================================================
+elif step == "0. Configurações":
+    st.header("Step 0: Configurações")
+
+    st.write(f"Dataset selecionado: **{selected_dataset}**")
+
+    st.divider()
+
+    # =====================================================
+    # CONEXÃO COM O BANCO
+    # =====================================================
+    st.subheader("Conexão com o banco de dados")
+
+    saved = dataset_connections.get(selected_dataset, {})
+
+    dbms = st.radio(
+        "Sistema gerenciador",
+        ["PostgreSQL", "MySQL"],
+        index=1 if saved.get("dbms") == "MySQL" else 0,
+        horizontal=True,
+        key=f"config_dbms_{selected_dataset}"
+    )
+
+    prefix = "PG" if dbms == "PostgreSQL" else "MYSQL"
+
+    default_port = 5433 if dbms == "PostgreSQL" else 3306
+    default_user = "postgres" if dbms == "PostgreSQL" else "root"
+
+    # Utiliza configurações salvas apenas para o SGBD correspondente
+    current = saved if saved.get("dbms") == dbms else {}
+
+    key_prefix = f"config_{selected_dataset}_{prefix}"
+
+    env_port = os.getenv(f"{prefix}_PORT") or str(default_port)
+
+    try:
+        initial_port = int(current.get("port", env_port))
+
+        if not 1 <= initial_port <= 65535:
+            initial_port = default_port
+
+    except (ValueError, TypeError):
+        initial_port = default_port
+
+    with st.form(key=f"{key_prefix}_form"):
+
+        col1, col2 = st.columns([3, 1])
+
+        with col1:
+            db_host = st.text_input(
+                "Host",
+                value=current.get(
+                    "host",
+                    os.getenv(f"{prefix}_HOST") or "localhost"
+                )
+            )
+
+        with col2:
+            db_port = st.number_input(
+                "Porta",
+                min_value=1,
+                max_value=65535,
+                value=initial_port,
+                step=1
+            )
+
+        db_name = st.text_input(
+            "Nome do banco de dados",
+            value=current.get("database", selected_dataset),
+            help="Nome real do banco existente no servidor."
+        )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            db_user = st.text_input(
+                "Usuário",
+                value=current.get(
+                    "user",
+                    os.getenv(f"{prefix}_USER") or default_user
+                )
+            )
+
+        with col2:
+            db_password = st.text_input(
+                "Senha",
+                type="password",
+                value=current.get(
+                    "password",
+                    os.getenv(f"{prefix}_PASS") or ""
+                )
+            )
+
+        save_clicked = st.form_submit_button(
+            "Testar e salvar conexão",
+            type="primary",
+            use_container_width=True
+        )
+
+    # =====================================================
+    # TESTE E ARMAZENAMENTO DA CONEXÃO
+    # =====================================================
+    if save_clicked:
+
+        if not all([
+            db_host.strip(),
+            db_name.strip(),
+            db_user.strip()
+        ]):
+            st.error("Preencha o host, o banco e o usuário.")
+
+        else:
+            engine = None
+
+            with st.spinner("Testando conexão..."):
+
+                try:
+                    from sqlalchemy import create_engine, text
+                    from sqlalchemy.engine import URL
+
+                    driver = (
+                        "postgresql"
+                        if dbms == "PostgreSQL"
+                        else "mysql+pymysql"
+                    )
+
+                    connection_url = URL.create(
+                        drivername=driver,
+                        username=db_user.strip(),
+                        password=db_password,
+                        host=db_host.strip(),
+                        port=int(db_port),
+                        database=db_name.strip()
+                    )
+
+                    engine = create_engine(
+                        connection_url,
+                        pool_pre_ping=True,
+                        connect_args={"connect_timeout": 10}
+                    )
+
+                    with engine.connect() as conn:
+                        conn.execute(text("SELECT 1"))
+
+                    dataset_connections[selected_dataset] = {
+                        "dbms": dbms,
+                        "host": db_host.strip(),
+                        "port": int(db_port),
+                        "database": db_name.strip(),
+                        "user": db_user.strip(),
+                        "password": db_password
+                    }
+
+                    st.success(
+                        "Conexão estabelecida e configurações salvas!"
+                    )
+
+                except Exception as e:
+                    message = str(e)
+
+                    if db_password:
+                        message = message.replace(
+                            db_password,
+                            "***"
+                        )
+
+                    st.error("Não foi possível conectar ao banco.")
+                    st.code(message, language="text")
+
+                finally:
+                    if engine is not None:
+                        engine.dispose()
+
+    # =====================================================
+    # STATUS DA CONFIGURAÇÃO
+    # =====================================================
+    saved = dataset_connections.get(selected_dataset)
+
+    if saved:
+        st.success("Este dataset possui uma conexão configurada.")
+
+        st.caption(
+            f"{saved['dbms']} | "
+            f"{saved['host']}:{saved['port']} | "
+            f"{saved['database']}"
+        )
+
+    else:
+        st.warning("Nenhuma conexão configurada para este dataset.")
+
+    # =====================================================
+    # CONFIGURAÇÕES FUTURAS
+    # =====================================================
+    st.divider()
+
+    st.subheader("Modelos de linguagem")
+
+    st.caption(
+        "Área reservada para configuração dos modelos "
+        "e das chaves de API."
+    )
+
+    st.divider()
+
+    st.subheader("Configurações do pipeline")
+
+    st.caption(
+        "Área reservada para configurações gerais "
+        "das etapas de processamento."
+    )
+
+
+
+
 # =========================================================
 # STEP 1
 # =========================================================
 elif step == "1. Extração":
     st.header("Step 1: Extração de Metadados")
-    st.info("Este step conecta ao banco de dados PostgreSQL configurado no arquivo .env.")
 
-    output_file = DATA_DIR / "step1_output" / "tables_summary_advanced.csv"
+    st.write(f"Dataset selecionado: **{selected_dataset}**")
 
-    if st.button("Executar Extração"):
-        script = APP_DIR / "step1" / "extract_metadata.py"
+    output_dir = DATA_DIR / "step1_output"
+    output_file = output_dir / "tables_summary_advanced.csv"
 
-        # Criar containers e barra APENAS no Step 1
+    config = dataset_connections.get(selected_dataset)
+
+    # =====================================================
+    # VERIFICAÇÃO DA CONFIGURAÇÃO
+    # =====================================================
+    if not config:
+
+        st.warning(
+            "Configure a conexão com o banco no Step 0 "
+            "antes de executar a extração."
+        )
+
+    else:
+
+        st.success("Conexão configurada.")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.write("**SGBD**")
+            st.write(config["dbms"])
+
+        with col2:
+            st.write("**Banco de dados**")
+            st.write(config["database"])
+
+        with col3:
+            st.write("**Servidor**")
+            st.write(f"{config['host']}:{config['port']}")
+
+        st.caption(
+            f"Diretório de saída: "
+            f"data/{selected_dataset}/step1_output/"
+        )
+
+    # =====================================================
+    # EXECUÇÃO
+    # =====================================================
+    st.divider()
+
+    if st.button(
+        "Executar extração",
+        type="primary",
+        disabled=config is None,
+        use_container_width=True
+    ):
+
+        if config["dbms"] == "PostgreSQL":
+
+            prefix = "PG"
+            script = APP_DIR / "step1" / "extract_metadata.py"
+
+        else:
+
+            prefix = "MYSQL"
+            script = APP_DIR / "step1" / "extract_metadata_mysql.py"
+
+        connection_env = {
+            f"{prefix}_HOST": config["host"],
+            f"{prefix}_PORT": str(config["port"]),
+            f"{prefix}_DB": config["database"],
+            f"{prefix}_USER": config["user"],
+            f"{prefix}_PASS": config["password"]
+        }
+
         progress_container = st.empty()
         status_container = st.empty()
         progress_bar = progress_container.progress(0.0)
 
+        status_container.text(
+            "Iniciando script de extração..."
+        )
+
         with st.spinner("Executando extração..."):
+
             ok = run_script(
                 script,
                 live_output=True,
                 progress_bar=progress_bar,
                 status_container=status_container,
+                extra_env=connection_env
             )
 
-        if ok:
+        if ok and output_file.exists():
+
             st.success("Extração concluída!")
 
+        elif ok:
+
+            st.error(
+                "O script terminou, mas o arquivo "
+                "de saída não foi encontrado."
+            )
+
+        else:
+
+            st.error(
+                "A extração falhou. "
+                "Verifique os logs da execução."
+            )
+
+    # =====================================================
+    # RESULTADOS
+    # =====================================================
+    st.divider()
+
     if output_file.exists():
+
         st.subheader("Resumo das Tabelas Extraídas")
+
         try:
+
             df = pd.read_csv(output_file)
-            st.write(f"Total de Tabelas: {len(df)}")
-            st.dataframe(df, use_container_width=True, height=800)
+
+            st.metric("Total de tabelas", len(df))
+
+            st.dataframe(
+                df,
+                use_container_width=True,
+                height=800
+            )
+
         except Exception as e:
+
             st.warning(f"Falha ao abrir o CSV de saída: {e}")
+
+    else:
+
+        st.info(
+            "Nenhuma extração disponível para este dataset."
+        )
 
 
 # =========================================================

@@ -4,9 +4,9 @@ import json
 import urllib.parse
 from pathlib import Path
 from datetime import datetime
-
+from sqlalchemy.engine import URL
 import pandas as pd
-from dotenv import load_dotenv
+from dotenv import load_dotenv, dotenv_values
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -24,8 +24,14 @@ PG_DB = os.getenv("PG_DB")
 if not PG_USER or PG_PASS is None or not PG_DB:
     raise ValueError("Defina PG_USER, PG_PASS e PG_DB no arquivo .env")
 
-PG_PASS_ENC = urllib.parse.quote_plus(PG_PASS)
-conn_string = f"postgresql://{PG_USER}:{PG_PASS_ENC}@{PG_HOST}:{PG_PORT}/{PG_DB}"
+conn_string = URL.create(
+    drivername="postgresql",
+    username=PG_USER,
+    password=PG_PASS,
+    host=PG_HOST,
+    port=int(PG_PORT),
+    database=PG_DB
+)
 
 # =========================================================
 # Flags de controle
@@ -44,7 +50,24 @@ except Exception:
     ROOT_DIR = Path.cwd()
     
 
-DATA_DIR = ROOT_DIR / "data" / 'tpce'
+# Base selecionada pelo Streamlit ou pelo .env
+DATASET = (
+    os.getenv("ESQUEMAPA_DATASET")
+    or dotenv_values(ROOT_DIR / ".env").get("ESQUEMAPA_DATASET")
+)
+
+if not DATASET:
+    raise ValueError(
+        "Nenhuma base selecionada. "
+        "Utilize o Streamlit ou configure ESQUEMAPA_DATASET no .env."
+    )
+
+if DATASET in {".", ".."} or not all(
+    c.isalnum() or c in "-_" for c in DATASET
+):
+    raise ValueError("Nome de dataset inválido.")
+
+DATA_DIR = ROOT_DIR / "data" / DATASET
 OUTPUT_DIR = DATA_DIR / "step1_output"
 PER_TABLE_DIR = OUTPUT_DIR / "per_table"
 
@@ -193,10 +216,18 @@ def save_progress(state, total_tables, current_run_started_at, current_run_wall_
 # =========================================================
 def connect(engine_str):
     try:
-        engine = create_engine(engine_str, pool_pre_ping=True)
+        print("Iniciando conexão com o banco...", flush=True)
+
+        engine = create_engine(
+            engine_str,
+            pool_pre_ping=True,
+            connect_args={"connect_timeout": 10}
+        )
+
         return engine
+
     except SQLAlchemyError as e:
-        print("Erro ao criar engine:", e)
+        print("Erro ao criar engine:", e, flush=True)
         raise
 
 

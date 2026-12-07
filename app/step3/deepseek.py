@@ -2,7 +2,7 @@ import os
 import json
 from pathlib import Path
 from typing import Dict, Any, List
-from dotenv import load_dotenv
+from dotenv import load_dotenv, dotenv_values
 from openai import OpenAI
 import time
 import sys 
@@ -10,7 +10,24 @@ import sys
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
-DATA_DIR = ROOT_DIR / "data" / 'tpce'
+# Base selecionada pelo Streamlit ou pelo .env
+DATASET = (
+    os.getenv("ESQUEMAPA_DATASET")
+    or dotenv_values(ROOT_DIR / ".env").get("ESQUEMAPA_DATASET")
+)
+
+if not DATASET:
+    raise ValueError(
+        "Nenhuma base selecionada. "
+        "Utilize o Streamlit ou configure ESQUEMAPA_DATASET no .env."
+    )
+
+if DATASET in {".", ".."} or not all(
+    c.isalnum() or c in "-_" for c in DATASET
+):
+    raise ValueError("Nome de dataset inválido.")
+
+DATA_DIR = ROOT_DIR / "data" / DATASET
 METADATA_PATH = DATA_DIR / "step2_output" / "metadata.json"
 OUTPUT_DIR = DATA_DIR / "step3_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

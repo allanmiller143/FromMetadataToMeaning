@@ -1,0 +1,357 @@
+{
+  "schema": "public",
+  "table_name": "company",
+  "row_count": 500,
+  "primary_key": [
+    "co_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_company_in",
+      "constrained_columns": [
+        "co_in_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "industry",
+      "referred_columns": [
+        "in_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "co_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 500,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4300000250.5,
+          "min": 4300000001.0,
+          "max": 4300000500.0,
+          "stddev": 144.481832767999
+        },
+        "sample_values": [
+          "4300000001",
+          "4300000002",
+          "4300000003",
+          "4300000004",
+          "4300000005",
+          "4300000006",
+          "4300000007",
+          "4300000008",
+          "4300000009",
+          "4300000010",
+          "4300000011",
+          "4300000012",
+          "4300000013",
+          "4300000014",
+          "4300000015"
+        ]
+      }
+    },
+    {
+      "name": "co_st_id",
+      "type": "CHAR(4)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "ACTV",
+            "count": 500
+          }
+        ],
+        "sample_values": [
+          "ACTV"
+        ]
+      }
+    },
+    {
+      "name": "co_name",
+      "type": "VARCHAR(60)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 500,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "Caterpillar, Inc.",
+          "ADTRAN, Inc.",
+          "Traffix, Inc.",
+          "Amistar Corporation",
+          "Artisoft, Inc.",
+          "Advanced Micro Devices, Inc.",
+          "Aero Systems Engineering, Inc.",
+          "BE Aerospace, Inc.",
+          "Activision, Inc.",
+          "Airgas On-line",
+          "BankAtlantic",
+          "Amcore Financial, Inc.",
+          "American Italian Pasta Company",
+          "American Medical Technologies, Inc.",
+          "Atlas Air Worldwide"
+        ]
+      }
+    },
+    {
+      "name": "co_in_id",
+      "type": "CHAR(2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 86,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "RB",
+            "count": 42
+          },
+          {
+            "value": "BD",
+            "count": 29
+          },
+          {
+            "value": "SP",
+            "count": 26
+          },
+          {
+            "value": "SM",
+            "count": 25
+          },
+          {
+            "value": "CE",
+            "count": 20
+          }
+        ],
+        "sample_values": [
+          "RN",
+          "MM",
+          "CX",
+          "RT",
+          "DD",
+          "CK",
+          "RR",
+          "PP",
+          "BS",
+          "AE",
+          "CF",
+          "CL",
+          "HI",
+          "CN",
+          "OI"
+        ]
+      }
+    },
+    {
+      "name": "co_sp_rate",
+      "type": "CHAR(4)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 39,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "CB  ",
+            "count": 21
+          },
+          {
+            "value": "C   ",
+            "count": 20
+          },
+          {
+            "value": "ABB ",
+            "count": 17
+          },
+          {
+            "value": "BAC ",
+            "count": 16
+          },
+          {
+            "value": "BCB ",
+            "count": 16
+          }
+        ],
+        "sample_values": [
+          "AAB ",
+          "CCB ",
+          "ABB ",
+          "B   ",
+          "AA  ",
+          "ABC ",
+          "ACB ",
+          "BBA ",
+          "CB  ",
+          "CA  ",
+          "BAC ",
+          "AB  ",
+          "BCC ",
+          "ACA ",
+          "CAC "
+        ]
+      }
+    },
+    {
+      "name": "co_ceo",
+      "type": "VARCHAR(46)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 500,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "Aurore Zuehl",
+          "Aleen Oconner",
+          "Linda Gardner",
+          "Ronald Seamster",
+          "Jessie Grunst",
+          "Lisa Manske",
+          "Bari Vandagriff",
+          "Patty Hagenson",
+          "Bethann Puller",
+          "Nicolette Harris",
+          "Seema Paulhus",
+          "Ruby Sutera",
+          "Jacob Fels",
+          "Jessica Orn",
+          "Jeanie Rodges"
+        ]
+      }
+    },
+    {
+      "name": "co_ad_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 500,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4300000254.5,
+          "min": 4300000005.0,
+          "max": 4300000504.0,
+          "stddev": 144.481832767999
+        },
+        "sample_values": [
+          "4300000156",
+          "4300000041",
+          "4300000365",
+          "4300000351",
+          "4300000299",
+          "4300000252",
+          "4300000422",
+          "4300000080",
+          "4300000346",
+          "4300000035",
+          "4300000167",
+          "4300000270",
+          "4300000186",
+          "4300000371",
+          "4300000005"
+        ]
+      }
+    },
+    {
+      "name": "co_desc",
+      "type": "VARCHAR(150)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 395,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "Designs, engineers, manufactures and markets snowmobiles, all terrain vehicles and personal watercraft, as well as related parts, garments and accesso",
+          "The principal activity of the group is the provision of online personal service infrastructure for companies seeking to target, acquire, convert and r",
+          "The company designs, develops and commercializes proprietary sound reproduction and other electronic technologies. the company offers a line of source",
+          "Owns and operates a whole bunch of different financial things         ",
+          "The company provides home health care nursing services. the company offers a portfolio of services including home health care nursing, home infusion t",
+          "The company develops commercial applications of the manufacturing of a number of service related t    ",
+          "Develops and markets software products which are used in automating the management, processing and delivery of unstructured information sources across",
+          "The principal activities of the group are the production of wafer fabrication systems and services for the worldwide semiconductor industry. the compa",
+          "The group designs, manufactures, and distributes a multitude of technology related products       ",
+          "The company offers a broad range of network equipment, software and integration services for broadband and multiservice networks that deliver data, vi",
+          "The principal activity of the company is to distribute electronic components manufactured by others. the company mainly distributes semiconductor comp",
+          "Holding company with subsidiaries which develop and povides software technology and educational products; Provides internet-based education services i",
+          "The principal activities of the group is to design, develop, manufacture and market automated genetic imaging systems for using cytogenetic laboratori",
+          "The company owns and operates casual dining atmosphere restaurants in michigan. the menu features steaks, ribs, pasta, chicken, fish, hamburgers and a",
+          "California coastal communities, inc. is a residential land development and homebuilding company with properties located primarily in southern californ"
+        ]
+      }
+    },
+    {
+      "name": "co_open_date",
+      "type": "DATE",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 500,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "1815-12-12",
+          "1810-01-10",
+          "1963-04-05",
+          "1833-05-13",
+          "1967-07-20",
+          "1869-06-04",
+          "1943-12-05",
+          "1878-12-13",
+          "1870-04-08",
+          "1808-06-06",
+          "1903-11-15",
+          "1951-03-17",
+          "1862-03-06",
+          "1939-04-19",
+          "1820-09-07"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "co_id": 4300000001,
+      "co_st_id": "ACTV",
+      "co_name": "Zi Corporation",
+      "co_in_id": "SP",
+      "co_sp_rate": "ABB ",
+      "co_ceo": "Sherry Dunseith",
+      "co_ad_id": 4300000005,
+      "co_desc": "Holding company with subsidiaries which develop and povides software technology and educational products; Provides internet-based education services i",
+      "co_open_date": "1882-06-25"
+    },
+    {
+      "co_id": 4300000002,
+      "co_st_id": "ACTV",
+      "co_name": "SuperGen, Inc.",
+      "co_in_id": "BD",
+      "co_sp_rate": "BAB ",
+      "co_ceo": "Sandy Wentzel",
+      "co_ad_id": 4300000006,
+      "co_desc": "The principal activities of the group are acquisition, development and commercialisation of oncology therapies for solid tumors and hematological mali",
+      "co_open_date": "1897-02-06"
+    },
+    {
+      "co_id": 4300000003,
+      "co_st_id": "ACTV",
+      "co_name": "AGL Resources",
+      "co_in_id": "NG",
+      "co_sp_rate": "ABB ",
+      "co_ceo": "Barbara Eldredge",
+      "co_ad_id": 4300000007,
+      "co_desc": "The company develops commercial applications of the manufacturing of a number of energy related th    ",
+      "co_open_date": "1850-08-02"
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 0.05,
+    "processed_at": "2026-12-07T18:48:59.186776",
+    "attempt": 1
+  }
+}

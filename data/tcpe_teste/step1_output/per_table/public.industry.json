@@ -1,0 +1,148 @@
+{
+  "schema": "public",
+  "table_name": "industry",
+  "row_count": 102,
+  "primary_key": [
+    "in_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_industry_sc",
+      "constrained_columns": [
+        "in_sc_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "sector",
+      "referred_columns": [
+        "sc_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "in_id",
+      "type": "CHAR(2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 102,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "AA",
+          "AC",
+          "AD",
+          "AE",
+          "AM",
+          "AP",
+          "AR",
+          "AT",
+          "AV",
+          "BA",
+          "BC",
+          "BD",
+          "BN",
+          "BS",
+          "CA"
+        ]
+      }
+    },
+    {
+      "name": "in_name",
+      "type": "VARCHAR(50)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 102,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "Consumer Financial Services",
+          "Schools",
+          "Electric Utilities",
+          "Audio & Video Equipment",
+          "Fabricated Plastic & Rubber",
+          "Misc. Financial Services",
+          "Hotels & Motels",
+          "Jewelry & Silverware",
+          "Retail (Technology)",
+          "Gold & Silver",
+          "Conglomerates",
+          "Waste Management Services",
+          "Textiles - Non Apparel",
+          "Office Supplies",
+          "Water Transportation"
+        ]
+      }
+    },
+    {
+      "name": "in_sc_id",
+      "type": "CHAR(2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 12,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "SV",
+            "count": 25
+          },
+          {
+            "value": "CC",
+            "count": 12
+          },
+          {
+            "value": "BM",
+            "count": 11
+          },
+          {
+            "value": "TC",
+            "count": 11
+          },
+          {
+            "value": "FN",
+            "count": 10
+          }
+        ],
+        "sample_values": [
+          "EN",
+          "CN",
+          "UT",
+          "BM",
+          "SV",
+          "CO",
+          "HC",
+          "CC",
+          "FN",
+          "CG",
+          "TR",
+          "TC"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "in_id": "AA",
+      "in_name": "Apparel/Accessories",
+      "in_sc_id": "CC"
+    },
+    {
+      "in_id": "AC",
+      "in_name": "Air Courier",
+      "in_sc_id": "TR"
+    },
+    {
+      "in_id": "AD",
+      "in_name": "Aerospace & Defense",
+      "in_sc_id": "CG"
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 0.02,
+    "processed_at": "2026-12-07T18:49:18.254976",
+    "attempt": 1
+  }
+}

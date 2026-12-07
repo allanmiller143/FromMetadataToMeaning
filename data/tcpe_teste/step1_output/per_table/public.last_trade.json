@@ -1,0 +1,191 @@
+{
+  "schema": "public",
+  "table_name": "last_trade",
+  "row_count": 685,
+  "primary_key": [
+    "lt_s_symb"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_last_trade_s",
+      "constrained_columns": [
+        "lt_s_symb"
+      ],
+      "referred_schema": "public",
+      "referred_table": "security",
+      "referred_columns": [
+        "s_symb"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "lt_s_symb",
+      "type": "CHAR(15)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 685,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "A              ",
+          "AA             ",
+          "AACB           ",
+          "AACBPRA        ",
+          "AACBPRB        ",
+          "AALA           ",
+          "AAME           ",
+          "AANB           ",
+          "AANBPRA        ",
+          "AANBPRB        ",
+          "AAPL           ",
+          "AAUK           ",
+          "ABAX           ",
+          "ABBK           ",
+          "ABCW           "
+        ]
+      }
+    },
+    {
+      "name": "lt_dts",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "2005-01-17 09:00:00",
+            "count": 685
+          }
+        ],
+        "sample_values": [
+          "2005-01-17 09:00:00"
+        ]
+      }
+    },
+    {
+      "name": "lt_price",
+      "type": "NUMERIC(8, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 663,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 24.996744525547445,
+          "min": 20.01,
+          "max": 29.99,
+          "stddev": 2.8901807042728027
+        },
+        "sample_values": [
+          "22.82",
+          "25.92",
+          "27.56",
+          "22.55",
+          "21.29",
+          "27.52",
+          "22.53",
+          "25.52",
+          "21.84",
+          "21.17",
+          "26.43",
+          "25.71",
+          "25.91",
+          "22.43",
+          "24.02"
+        ]
+      }
+    },
+    {
+      "name": "lt_open_price",
+      "type": "NUMERIC(8, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 663,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 24.996744525547445,
+          "min": 20.01,
+          "max": 29.99,
+          "stddev": 2.8901807042728027
+        },
+        "sample_values": [
+          "22.82",
+          "25.92",
+          "27.56",
+          "22.55",
+          "21.29",
+          "27.52",
+          "22.53",
+          "25.52",
+          "21.84",
+          "21.17",
+          "26.43",
+          "25.71",
+          "25.91",
+          "22.43",
+          "24.02"
+        ]
+      }
+    },
+    {
+      "name": "lt_vol",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "stddev": 0.0
+        },
+        "frequent_values": [
+          {
+            "value": "0",
+            "count": 685
+          }
+        ],
+        "sample_values": [
+          "0"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "lt_s_symb": "ZICA           ",
+      "lt_dts": "2005-01-17 09:00:00",
+      "lt_price": 25.64,
+      "lt_open_price": 25.64,
+      "lt_vol": 0
+    },
+    {
+      "lt_s_symb": "ZICAPRA        ",
+      "lt_dts": "2005-01-17 09:00:00",
+      "lt_price": 22.0,
+      "lt_open_price": 22.0,
+      "lt_vol": 0
+    },
+    {
+      "lt_s_symb": "SUPG           ",
+      "lt_dts": "2005-01-17 09:00:00",
+      "lt_price": 29.64,
+      "lt_open_price": 29.64,
+      "lt_vol": 0
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 0.04,
+    "processed_at": "2026-12-07T18:49:18.327489",
+    "attempt": 1
+  }
+}

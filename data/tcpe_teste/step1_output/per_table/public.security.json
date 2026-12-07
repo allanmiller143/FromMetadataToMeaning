@@ -1,0 +1,629 @@
+{
+  "schema": "public",
+  "table_name": "security",
+  "row_count": 685,
+  "primary_key": [
+    "s_symb"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_security_co",
+      "constrained_columns": [
+        "s_co_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "company",
+      "referred_columns": [
+        "co_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_security_ex",
+      "constrained_columns": [
+        "s_ex_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "exchange",
+      "referred_columns": [
+        "ex_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "s_symb",
+      "type": "CHAR(15)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 685,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "A              ",
+          "AA             ",
+          "AACB           ",
+          "AACBPRA        ",
+          "AACBPRB        ",
+          "AALA           ",
+          "AAME           ",
+          "AANB           ",
+          "AANBPRA        ",
+          "AANBPRB        ",
+          "AAPL           ",
+          "AAUK           ",
+          "ABAX           ",
+          "ABBK           ",
+          "ABCW           "
+        ]
+      }
+    },
+    {
+      "name": "s_issue",
+      "type": "CHAR(6)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 5,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "COMMON",
+            "count": 500
+          },
+          {
+            "value": "PREF_A",
+            "count": 100
+          },
+          {
+            "value": "PREF_B",
+            "count": 50
+          },
+          {
+            "value": "PREF_C",
+            "count": 25
+          },
+          {
+            "value": "PREF_D",
+            "count": 10
+          }
+        ],
+        "sample_values": [
+          "PREF_B",
+          "PREF_D",
+          "PREF_A",
+          "PREF_C",
+          "COMMON"
+        ]
+      }
+    },
+    {
+      "name": "s_st_id",
+      "type": "CHAR(4)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "ACTV",
+            "count": 685
+          }
+        ],
+        "sample_values": [
+          "ACTV"
+        ]
+      }
+    },
+    {
+      "name": "s_name",
+      "type": "VARCHAR(70)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 685,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "COMMON of Bluefly, Inc.",
+          "COMMON of United Therapeutics Corporation",
+          "COMMON of Bairnco Corporation",
+          "COMMON of American National Insurance Company",
+          "COMMON of Autonation, Inc.",
+          "COMMON of Aero Systems Engineering, Inc.",
+          "COMMON of Adobe Systems Inc.",
+          "COMMON of Accrue Software, Inc.",
+          "COMMON of Arel Communications & Software Limited",
+          "COMMON of Surgical Laser Technologies, Inc.",
+          "COMMON of Traffix, Inc.",
+          "COMMON of Blockbuster, Inc.",
+          "COMMON of California Coastal Communities, Inc.",
+          "PREF_A of Vail Resorts, Inc.",
+          "COMMON of Cavalier Homes, Inc."
+        ]
+      }
+    },
+    {
+      "name": "s_ex_id",
+      "type": "CHAR(6)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 4,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "AMEX  ",
+            "count": 189
+          },
+          {
+            "value": "NASDAQ",
+            "count": 173
+          },
+          {
+            "value": "PCX   ",
+            "count": 170
+          },
+          {
+            "value": "NYSE  ",
+            "count": 153
+          }
+        ],
+        "sample_values": [
+          "AMEX  ",
+          "NYSE  ",
+          "PCX   ",
+          "NASDAQ"
+        ]
+      }
+    },
+    {
+      "name": "s_co_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 500,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4300000250.525547,
+          "min": 4300000001.0,
+          "max": 4300000500.0,
+          "stddev": 144.420959194159
+        },
+        "sample_values": [
+          "4300000156",
+          "4300000041",
+          "4300000365",
+          "4300000351",
+          "4300000299",
+          "4300000001",
+          "4300000252",
+          "4300000422",
+          "4300000080",
+          "4300000346",
+          "4300000035",
+          "4300000167",
+          "4300000270",
+          "4300000186",
+          "4300000371"
+        ]
+      }
+    },
+    {
+      "name": "s_num_out",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 685,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4723912676.680292,
+          "min": 4883118.0,
+          "max": 9465291569.0,
+          "stddev": 2696251849.0
+        },
+        "sample_values": [
+          "8826418457",
+          "2391026566",
+          "71055611",
+          "3286061041",
+          "8353723783",
+          "7904132858",
+          "859138851",
+          "1266601096",
+          "3055251742",
+          "1225006583",
+          "4756284321",
+          "3311172390",
+          "4293815704",
+          "3035276109",
+          "5018609942"
+        ]
+      }
+    },
+    {
+      "name": "s_start_date",
+      "type": "DATE",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 677,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "1941-02-15",
+          "1947-05-06",
+          "1922-03-11",
+          "1934-08-05",
+          "1910-09-01",
+          "1900-01-17",
+          "1950-02-05",
+          "1983-09-12",
+          "1980-03-15",
+          "1970-10-23",
+          "1985-01-20",
+          "1955-07-21",
+          "1966-01-25",
+          "1960-08-04",
+          "1925-09-05"
+        ]
+      }
+    },
+    {
+      "name": "s_exch_date",
+      "type": "DATE",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 673,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "1987-02-17",
+          "1991-08-22",
+          "1998-09-27",
+          "1988-02-27",
+          "1999-07-23",
+          "1973-03-16",
+          "1983-01-20",
+          "1965-08-14",
+          "1929-05-12",
+          "1963-08-08",
+          "1965-04-22",
+          "1994-10-04",
+          "1980-03-15",
+          "1995-05-16",
+          "1936-07-15"
+        ]
+      }
+    },
+    {
+      "name": "s_pe",
+      "type": "NUMERIC(10, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 672,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 62.50817518248175,
+          "min": 1.19,
+          "max": 119.66,
+          "stddev": 34.29376264658771
+        },
+        "sample_values": [
+          "16.08",
+          "102.25",
+          "51.46",
+          "33.94",
+          "50.56",
+          "3.00",
+          "65.84",
+          "69.83",
+          "52.31",
+          "110.84",
+          "46.02",
+          "64.32",
+          "79.38",
+          "17.01",
+          "102.70"
+        ]
+      }
+    },
+    {
+      "name": "s_52wk_high",
+      "type": "NUMERIC(8, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 380,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 27.629328467153286,
+          "min": 25.0,
+          "max": 30.0,
+          "stddev": 1.4256398435751652
+        },
+        "sample_values": [
+          "29.55",
+          "27.07",
+          "27.52",
+          "27.49",
+          "25.61",
+          "25.86",
+          "27.50",
+          "26.52",
+          "29.03",
+          "26.43",
+          "27.98",
+          "25.91",
+          "25.71",
+          "26.65",
+          "26.96"
+        ]
+      }
+    },
+    {
+      "name": "s_52wk_high_date",
+      "type": "DATE",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 307,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "2004-08-18",
+            "count": 7
+          },
+          {
+            "value": "2004-05-29",
+            "count": 6
+          },
+          {
+            "value": "2004-07-26",
+            "count": 6
+          },
+          {
+            "value": "2004-07-19",
+            "count": 6
+          },
+          {
+            "value": "2004-03-15",
+            "count": 6
+          }
+        ],
+        "sample_values": [
+          "2004-09-11",
+          "2004-08-27",
+          "2004-02-11",
+          "2004-01-05",
+          "2004-01-18",
+          "2004-10-18",
+          "2004-12-03",
+          "2004-06-30",
+          "2004-03-06",
+          "2004-09-09",
+          "2004-01-29",
+          "2004-03-01",
+          "2004-11-26",
+          "2004-04-29",
+          "2004-03-08"
+        ]
+      }
+    },
+    {
+      "name": "s_52wk_low",
+      "type": "NUMERIC(8, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 467,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 23.911357664233577,
+          "min": 20.0,
+          "max": 29.58,
+          "stddev": 2.3553890049372592
+        },
+        "sample_values": [
+          "22.55",
+          "20.16",
+          "21.29",
+          "22.53",
+          "25.52",
+          "25.91",
+          "25.71",
+          "20.51",
+          "24.61",
+          "25.55",
+          "22.43",
+          "23.60",
+          "23.68",
+          "21.00",
+          "21.56"
+        ]
+      }
+    },
+    {
+      "name": "s_52wk_low_date",
+      "type": "DATE",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 306,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "2004-05-01",
+            "count": 6
+          },
+          {
+            "value": "2004-10-29",
+            "count": 6
+          },
+          {
+            "value": "2004-11-11",
+            "count": 6
+          },
+          {
+            "value": "2004-05-18",
+            "count": 6
+          },
+          {
+            "value": "2004-05-07",
+            "count": 6
+          }
+        ],
+        "sample_values": [
+          "2004-02-11",
+          "2004-01-05",
+          "2004-10-18",
+          "2004-01-18",
+          "2004-06-30",
+          "2004-09-09",
+          "2004-12-03",
+          "2004-03-01",
+          "2004-01-29",
+          "2004-11-26",
+          "2004-09-29",
+          "2004-12-15",
+          "2004-04-09",
+          "2004-05-06",
+          "2004-03-21"
+        ]
+      }
+    },
+    {
+      "name": "s_dividend",
+      "type": "NUMERIC(10, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 405,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 9.502379562043796,
+          "min": 0.0,
+          "max": 34.6,
+          "stddev": 10.216847328281178
+        },
+        "sample_values": [
+          "8.51",
+          "27.56",
+          "16.07",
+          "3.38",
+          "22.04",
+          "16.22",
+          "7.29",
+          "21.01",
+          "21.84",
+          "14.54",
+          "9.10",
+          "33.94",
+          "5.60",
+          "5.96",
+          "20.06"
+        ]
+      }
+    },
+    {
+      "name": "s_yield",
+      "type": "NUMERIC(5, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 432,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 37.75159124087591,
+          "min": 0.0,
+          "max": 119.91,
+          "stddev": 39.97773786866673
+        },
+        "sample_values": [
+          "95.30",
+          "113.65",
+          "91.49",
+          "77.88",
+          "71.80",
+          "39.06",
+          "66.16",
+          "117.00",
+          "49.31",
+          "27.49",
+          "55.51",
+          "49.69",
+          "73.31",
+          "79.30",
+          "21.17"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "s_symb": "ZICA           ",
+      "s_issue": "COMMON",
+      "s_st_id": "ACTV",
+      "s_name": "COMMON of Zi Corporation",
+      "s_ex_id": "PCX   ",
+      "s_co_id": 4300000001,
+      "s_num_out": 3920172564,
+      "s_start_date": "1948-07-21",
+      "s_exch_date": "1961-07-25",
+      "s_pe": 83.88,
+      "s_52wk_high": 25.97,
+      "s_52wk_high_date": "2004-11-30",
+      "s_52wk_low": 20.23,
+      "s_52wk_low_date": "2004-10-15",
+      "s_dividend": 0.0,
+      "s_yield": 0.0
+    },
+    {
+      "s_symb": "ZICAPRA        ",
+      "s_issue": "PREF_A",
+      "s_st_id": "ACTV",
+      "s_name": "PREF_A of Zi Corporation",
+      "s_ex_id": "PCX   ",
+      "s_co_id": 4300000001,
+      "s_num_out": 6111519540,
+      "s_start_date": "1906-08-23",
+      "s_exch_date": "1973-05-01",
+      "s_pe": 99.66,
+      "s_52wk_high": 26.91,
+      "s_52wk_high_date": "2004-04-20",
+      "s_52wk_low": 20.34,
+      "s_52wk_low_date": "2004-05-12",
+      "s_dividend": 16.63,
+      "s_yield": 75.25
+    },
+    {
+      "s_symb": "SUPG           ",
+      "s_issue": "COMMON",
+      "s_st_id": "ACTV",
+      "s_name": "COMMON of SuperGen, Inc.",
+      "s_ex_id": "NYSE  ",
+      "s_co_id": 4300000002,
+      "s_num_out": 8453746506,
+      "s_start_date": "1997-06-29",
+      "s_exch_date": "1998-09-17",
+      "s_pe": 13.79,
+      "s_52wk_high": 27.35,
+      "s_52wk_high_date": "2004-09-23",
+      "s_52wk_low": 20.74,
+      "s_52wk_low_date": "2004-07-25",
+      "s_dividend": 10.15,
+      "s_yield": 37.6
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 0.07,
+    "processed_at": "2026-12-07T18:49:19.868347",
+    "attempt": 1
+  }
+}

@@ -25,6 +25,8 @@ import re
 import sys
 from pathlib import Path
 from datetime import datetime
+import os
+from dotenv import dotenv_values
 
 ANON_TOKEN = "<anonimizado>"
 PII_TOKEN = "<pii_removido>"
@@ -438,12 +440,38 @@ def main():
     # sensitive_columns.json de forma independente de onde o comando
     # for executado (evita depender do diretório de trabalho atual).
     SCRIPT_DIR = Path(__file__).resolve().parent
+    ROOT_DIR = Path(__file__).resolve().parents[2]
 
-    # Configurações padrão (mesma convenção de pastas do filter_metadata.py)
-    input_file = "./data/teixeira/step1_output/metadata.json"
-    output_file = "./data/teixeira/step2_output/metadata_anonimizado.json"
-    report_file = "./data/teixeira/step2_output/relatorio_anonimizacao.md"
-    config_file = str(SCRIPT_DIR / "sensitive_columns.json")
+    DATASET = (
+        os.getenv("ESQUEMAPA_DATASET")
+        or dotenv_values(ROOT_DIR / ".env").get("ESQUEMAPA_DATASET")
+    )
+
+    if not DATASET:
+        raise ValueError("Nenhuma base selecionada.")
+
+    if DATASET in {".", ".."} or not all(
+        c.isalnum() or c in "-_" for c in DATASET
+    ):
+        raise ValueError("Nome de dataset inválido.")
+
+    DATA_DIR = ROOT_DIR / "data" / DATASET
+
+    input_file = str(
+        DATA_DIR / "step1_output" / "metadata.json"
+    )
+
+    output_file = str(
+        DATA_DIR / "step2_output" / "metadata_anonimizado.json"
+    )
+
+    report_file = str(
+        DATA_DIR / "step2_output" / "relatorio_anonimizacao.md"
+    )
+
+    config_file = str(
+        SCRIPT_DIR / "sensitive_columns.json"
+    )
 
     if len(sys.argv) > 1:
         input_file = sys.argv[1]
