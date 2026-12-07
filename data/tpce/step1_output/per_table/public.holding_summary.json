@@ -1,0 +1,221 @@
+{
+  "schema": "public",
+  "table_name": "holding_summary",
+  "row_count": 46738,
+  "primary_key": [
+    "hs_ca_id",
+    "hs_s_symb"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_holding_summary_ca",
+      "constrained_columns": [
+        "hs_ca_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "customer_account",
+      "referred_columns": [
+        "ca_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_holding_summary_s",
+      "constrained_columns": [
+        "hs_s_symb"
+      ],
+      "referred_schema": "public",
+      "referred_table": "security",
+      "referred_columns": [
+        "s_symb"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "hs_ca_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 5000,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 43000004987.55942,
+          "min": 43000000001.0,
+          "max": 43000009994.0,
+          "stddev": 2880.497129293209
+        },
+        "frequent_values": [
+          {
+            "value": "43000002055",
+            "count": 18
+          },
+          {
+            "value": "43000007162",
+            "count": 18
+          },
+          {
+            "value": "43000006983",
+            "count": 18
+          },
+          {
+            "value": "43000000432",
+            "count": 18
+          },
+          {
+            "value": "43000008883",
+            "count": 18
+          }
+        ],
+        "sample_values": [
+          "43000000001",
+          "43000000002",
+          "43000000003",
+          "43000000004",
+          "43000000005",
+          "43000000006",
+          "43000000011",
+          "43000000012",
+          "43000000013",
+          "43000000014",
+          "43000000015",
+          "43000000016",
+          "43000000017",
+          "43000000018",
+          "43000000021"
+        ]
+      }
+    },
+    {
+      "name": "hs_s_symb",
+      "type": "CHAR(15)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 3425,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "DECC           ",
+            "count": 31
+          },
+          {
+            "value": "CEL            ",
+            "count": 27
+          },
+          {
+            "value": "ENGAPRB        ",
+            "count": 26
+          },
+          {
+            "value": "ALVR           ",
+            "count": 26
+          },
+          {
+            "value": "HTRN           ",
+            "count": 26
+          }
+        ],
+        "sample_values": [
+          "TWRPRA         ",
+          "CLF            ",
+          "SRDX           ",
+          "GRKA           ",
+          "OSIPPRB        ",
+          "TKS            ",
+          "TAROPRA        ",
+          "INSM           ",
+          "OMEPRB         ",
+          "ANTR           ",
+          "LNCPRB         ",
+          "NYERPRA        ",
+          "SEGUPRA        ",
+          "BPFH           ",
+          "FBCE           "
+        ]
+      }
+    },
+    {
+      "name": "hs_qty",
+      "type": "INTEGER",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 131,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": -5.045145277932304,
+          "min": -7000.0,
+          "max": 7500.0,
+          "stddev": 1146.364206728316
+        },
+        "frequent_values": [
+          {
+            "value": "-200",
+            "count": 2325
+          },
+          {
+            "value": "200",
+            "count": 2198
+          },
+          {
+            "value": "400",
+            "count": 2165
+          },
+          {
+            "value": "100",
+            "count": 2159
+          },
+          {
+            "value": "-400",
+            "count": 2132
+          }
+        ],
+        "sample_values": [
+          "5100",
+          "1300",
+          "1800",
+          "-1400",
+          "4000",
+          "-2400",
+          "-5700",
+          "2500",
+          "900",
+          "-6600",
+          "-3900",
+          "2600",
+          "3200",
+          "3500",
+          "-4500"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "hs_ca_id": 43000000001,
+      "hs_s_symb": "DECT           ",
+      "hs_qty": 2500
+    },
+    {
+      "hs_ca_id": 43000000001,
+      "hs_s_symb": "IMGNPRA        ",
+      "hs_qty": 1200
+    },
+    {
+      "hs_ca_id": 43000000001,
+      "hs_s_symb": "TRFXPRB        ",
+      "hs_qty": -2000
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 0.66,
+    "processed_at": "2026-12-06T13:41:54.253990",
+    "attempt": 1
+  }
+}

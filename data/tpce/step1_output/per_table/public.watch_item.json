@@ -1,0 +1,163 @@
+{
+  "schema": "public",
+  "table_name": "watch_item",
+  "row_count": 99896,
+  "primary_key": [
+    "wi_wl_id",
+    "wi_s_symb"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_watch_item_s",
+      "constrained_columns": [
+        "wi_s_symb"
+      ],
+      "referred_schema": "public",
+      "referred_table": "security",
+      "referred_columns": [
+        "s_symb"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_watch_item_wl",
+      "constrained_columns": [
+        "wi_wl_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "watch_list",
+      "referred_columns": [
+        "wl_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "wi_wl_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 1000,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4300000500.319072,
+          "min": 4300000001.0,
+          "max": 4300001000.0,
+          "stddev": 286.367610647386
+        },
+        "frequent_values": [
+          {
+            "value": "4300000651",
+            "count": 150
+          },
+          {
+            "value": "4300000171",
+            "count": 150
+          },
+          {
+            "value": "4300000597",
+            "count": 150
+          },
+          {
+            "value": "4300000859",
+            "count": 150
+          },
+          {
+            "value": "4300000408",
+            "count": 150
+          }
+        ],
+        "sample_values": [
+          "4300000001",
+          "4300000002",
+          "4300000003",
+          "4300000004",
+          "4300000005",
+          "4300000006",
+          "4300000007",
+          "4300000008",
+          "4300000009",
+          "4300000010",
+          "4300000011",
+          "4300000012",
+          "4300000013",
+          "4300000014",
+          "4300000015"
+        ]
+      }
+    },
+    {
+      "name": "wi_s_symb",
+      "type": "CHAR(15)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 3425,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "F              ",
+            "count": 47
+          },
+          {
+            "value": "LAFPRA         ",
+            "count": 47
+          },
+          {
+            "value": "GLB            ",
+            "count": 45
+          },
+          {
+            "value": "LAB            ",
+            "count": 45
+          },
+          {
+            "value": "BHI            ",
+            "count": 45
+          }
+        ],
+        "sample_values": [
+          "TWRPRA         ",
+          "CLF            ",
+          "SRDX           ",
+          "GRKA           ",
+          "TKS            ",
+          "OSIPPRB        ",
+          "TAROPRA        ",
+          "OMEPRB         ",
+          "INSM           ",
+          "ANTR           ",
+          "LNCPRB         ",
+          "NYERPRA        ",
+          "SEGUPRA        ",
+          "BPFH           ",
+          "FBCE           "
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "wi_wl_id": 4300000098,
+      "wi_s_symb": "SUPG           "
+    },
+    {
+      "wi_wl_id": 4300000098,
+      "wi_s_symb": "AYE            "
+    },
+    {
+      "wi_wl_id": 4300000098,
+      "wi_s_symb": "ADAM           "
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 1.16,
+    "processed_at": "2026-12-06T13:42:20.839479",
+    "attempt": 1
+  }
+}

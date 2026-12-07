@@ -1,0 +1,828 @@
+[
+  {
+    "macrotema": "detalhes de negociacao",
+    "neuron": "9_1",
+    "subtemas": [
+      "detalhes de negociacao",
+      "detalhes de preco e volume",
+      "registros de negociacao",
+      "requisicoes de negociacao",
+      "solicitacoes de negociacao",
+      "tipos de negociacao"
+    ],
+    "frequencia_total": 10,
+    "num_subtemas": 6
+  },
+  {
+    "macrotema": "contas de cliente",
+    "neuron": "1_9",
+    "subtemas": [
+      "cadastro de clientes",
+      "carteira por cliente",
+      "contas de cliente",
+      "contas de clientes"
+    ],
+    "frequencia_total": 9,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "relacionamento com cliente",
+    "neuron": "0_9",
+    "subtemas": [
+      "classificacao de clientes",
+      "clientes",
+      "dados demograficos de clientes",
+      "lista de clientes",
+      "localizacao de clientes",
+      "monitoramento de clientes",
+      "relacionamento cliente-lista",
+      "relacionamento cliente-sistema",
+      "relacionamento com cliente"
+    ],
+    "frequencia_total": 9,
+    "num_subtemas": 9
+  },
+  {
+    "macrotema": "classificacao de setores",
+    "neuron": "0_1",
+    "subtemas": [
+      "classificacao de setores",
+      "classificacao de setores industriais",
+      "classificacao setorial",
+      "setores economicos"
+    ],
+    "frequencia_total": 9,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "taxas de imposto",
+    "neuron": "0_5",
+    "subtemas": [
+      "aliquotas de imposto de renda",
+      "aliquotas tributarias aplicadas",
+      "taxas de imposto",
+      "taxas tributarias regionais",
+      "tributacao por regiao",
+      "valores de imposto estadual"
+    ],
+    "frequencia_total": 8,
+    "num_subtemas": 6
+  },
+  {
+    "macrotema": "numero de transacoes",
+    "neuron": "7_0",
+    "subtemas": [
+      "classificacao de transacoes",
+      "historico de transacoes",
+      "numero de transacoes",
+      "quantidade de transacoes",
+      "status de transacoes",
+      "tipos de transacao"
+    ],
+    "frequencia_total": 8,
+    "num_subtemas": 6
+  },
+  {
+    "macrotema": "volume de negociacao",
+    "neuron": "9_0",
+    "subtemas": [
+      "quantidade negociada",
+      "tipos de operacao de negociacao",
+      "volume de negociacao",
+      "volume de negociacoes",
+      "volume negociado diario"
+    ],
+    "frequencia_total": 8,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "precos de ativos",
+    "neuron": "7_5",
+    "subtemas": [
+      "ativos financeiros",
+      "broker de ativos",
+      "holding de ativos",
+      "precos de ativos",
+      "quantidade de ativos"
+    ],
+    "frequencia_total": 7,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "autores de noticias",
+    "neuron": "9_8",
+    "subtemas": [
+      "autores de noticias",
+      "autoria de noticias",
+      "noticias",
+      "resumos de noticias"
+    ],
+    "frequencia_total": 7,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "lista de observacao",
+    "neuron": "4_6",
+    "subtemas": [
+      "cadastro de monitoramento",
+      "composicao de watch lists",
+      "gestao de watchlist",
+      "itens de lista de vigilancia",
+      "lista de observacao",
+      "lista de observacao de clientes",
+      "monitoramento de listas"
+    ],
+    "frequencia_total": 7,
+    "num_subtemas": 7
+  },
+  {
+    "macrotema": "segmentacao por industria",
+    "neuron": "0_0",
+    "subtemas": [
+      "identificacao de setores",
+      "mapeamento de subsetores",
+      "segmentacao de mercado",
+      "segmentacao por industria",
+      "segmentacao por tier",
+      "segmentos industriais"
+    ],
+    "frequencia_total": 7,
+    "num_subtemas": 6
+  },
+  {
+    "macrotema": "precos de acoes",
+    "neuron": "9_4",
+    "subtemas": [
+      "analise de precos de acoes",
+      "cotacoes diarias de acoes",
+      "preco de acoes",
+      "precos de acoes",
+      "precos diarios de acoes",
+      "valores de acoes"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 6
+  },
+  {
+    "macrotema": "simulacao de bolsas",
+    "neuron": "9_6",
+    "subtemas": [
+      "bolsa de valores",
+      "cadastro de bolsas de valores",
+      "empresas e bolsas",
+      "mercados financeiros",
+      "simulacao de bolsas",
+      "simulacao de mercados financeiros"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 6
+  },
+  {
+    "macrotema": "relacao entre empresas",
+    "neuron": "2_3",
+    "subtemas": [
+      "cadastro de empresas",
+      "competicao empresarial",
+      "empresas concorrentes",
+      "relacao entre empresas",
+      "relacoes entre empresas"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "comissoes de corretores",
+    "neuron": "4_0",
+    "subtemas": [
+      "calculo de comissoes",
+      "comissoes de corretores",
+      "comissoes de negociacao",
+      "comissoes por corretor",
+      "taxas de comissao"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "valores de cobranca",
+    "neuron": "1_7",
+    "subtemas": [
+      "categorias de cobranca",
+      "cobranca de tarifas",
+      "cobranca por tipo e nivel",
+      "tier de cobranca",
+      "valores de cobranca"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "categorizacao de industrias",
+    "neuron": "0_2",
+    "subtemas": [
+      "categorizacao de industrias",
+      "categorizacao de negocios",
+      "classificacao de industrias",
+      "classificacao por industria"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "relacao de noticias",
+    "neuron": "9_9",
+    "subtemas": [
+      "conteudo de noticias",
+      "publicacao de noticias",
+      "referencia de itens de noticias",
+      "relacao de noticias",
+      "relacao noticia-empresa",
+      "relacionamento empresa-noticia"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 6
+  },
+  {
+    "macrotema": "transacoes financeiras",
+    "neuron": "7_1",
+    "subtemas": [
+      "transacoes financeiras"
+    ],
+    "frequencia_total": 6,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "acoes de empresas",
+    "neuron": "8_4",
+    "subtemas": [
+      "acoes de empresas",
+      "analise de acoes",
+      "informacoes de dividendos",
+      "lucro por acao",
+      "preferencias de acoes"
+    ],
+    "frequencia_total": 5,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "desempenho financeiro trimestral",
+    "neuron": "2_0",
+    "subtemas": [
+      "analise financeira",
+      "desempenho financeiro anual",
+      "desempenho financeiro trimestral",
+      "lucratividade por trimestre",
+      "relatorios trimestrais"
+    ],
+    "frequencia_total": 5,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "saldos de contas",
+    "neuron": "3_9",
+    "subtemas": [
+      "saldos de contas",
+      "saldos financeiros",
+      "status fiscal de contas",
+      "tipos de conta de caixa",
+      "tipos de conta de liquidacao"
+    ],
+    "frequencia_total": 5,
+    "num_subtemas": 5
+  },
+  {
+    "macrotema": "permissoes de acesso",
+    "neuron": "5_9",
+    "subtemas": [
+      "autorizacao de usuario",
+      "controle de acesso",
+      "permissoes de acesso"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "vinculo cliente-taxa",
+    "neuron": "0_7",
+    "subtemas": [
+      "cadastro de taxas",
+      "mapeamento de impostos por cliente",
+      "relacao cliente-tributo",
+      "vinculo cliente-taxa"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "operacoes de compra e venda",
+    "neuron": "7_2",
+    "subtemas": [
+      "compra e venda",
+      "execucao de negociacoes",
+      "operacoes de compra e venda",
+      "transacoes de mercado"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "transacoes de corretagem",
+    "neuron": "5_0",
+    "subtemas": [
+      "corretagem de titulos",
+      "custos de corretagem",
+      "pedidos de corretagem",
+      "transacoes de corretagem"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "precos de negociacao",
+    "neuron": "9_2",
+    "subtemas": [
+      "cotacao de abertura",
+      "horarios de negociacao",
+      "precos de fechamento",
+      "precos de negociacao"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "faixas de quantidade",
+    "neuron": "2_6",
+    "subtemas": [
+      "faixas de quantidade",
+      "quantidade antes",
+      "quantidade depois",
+      "tabela de faixas de quantidade"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "resumo de posicoes",
+    "neuron": "6_7",
+    "subtemas": [
+      "historico de posicoes",
+      "posicao de custodia",
+      "posicoes de carteira",
+      "resumo de posicoes"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 4
+  },
+  {
+    "macrotema": "movimentacao de acoes",
+    "neuron": "7_3",
+    "subtemas": [
+      "movimentacao de acoes",
+      "movimentacao de holdings",
+      "movimentacao de negocios"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "ordens de compra e venda",
+    "neuron": "6_2",
+    "subtemas": [
+      "ordens de compra e venda",
+      "ordens de mercado",
+      "tipos de ordem"
+    ],
+    "frequencia_total": 4,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "associacao de empresas",
+    "neuron": "4_3",
+    "subtemas": [
+      "associacao de empresas",
+      "associacao empresa noticia",
+      "associacoes de seguranca"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "ativos e passivos empresariais",
+    "neuron": "6_4",
+    "subtemas": [
+      "ativos e passivos empresariais",
+      "transacoes de ativos"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "resumo de posicoes de ativos",
+    "neuron": "6_6",
+    "subtemas": [
+      "balanco patrimonial",
+      "cobertura de ativos por lista",
+      "resumo de posicoes de ativos"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "tarifas por tipo de transacao",
+    "neuron": "6_0",
+    "subtemas": [
+      "custos de transacao",
+      "tarifas por tipo de transacao",
+      "taxas de cambio por tipo de transacao"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "dados demograficos",
+    "neuron": "7_9",
+    "subtemas": [
+      "dados demograficos",
+      "perfil demografico",
+      "vigilancia de simbolos"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "referencia cruzada",
+    "neuron": "7_8",
+    "subtemas": [
+      "eventos por timestamp",
+      "numero de simbolos",
+      "referencia cruzada"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "titulares por conta",
+    "neuron": "3_8",
+    "subtemas": [
+      "fluxo de caixa por data",
+      "quantidade de titulos por conta",
+      "titulares por conta"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "negociacao de acoes",
+    "neuron": "8_2",
+    "subtemas": [
+      "historico de negociacoes",
+      "negociacao de acoes"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "identificacao de status",
+    "neuron": "6_9",
+    "subtemas": [
+      "identificacao de status",
+      "identificacao de usuario",
+      "mudanca de status"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "informacoes de saldo",
+    "neuron": "4_9",
+    "subtemas": [
+      "informacoes de saldo",
+      "permissoes de conta"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "liquidacao financeira de operacoes",
+    "neuron": "3_0",
+    "subtemas": [
+      "liquidacao financeira",
+      "liquidacao financeira de operacoes",
+      "lucros de execucao"
+    ],
+    "frequencia_total": 3,
+    "num_subtemas": 3
+  },
+  {
+    "macrotema": "associacao tributaria",
+    "neuron": "5_3",
+    "subtemas": [
+      "acoes",
+      "associacao tributaria"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "analise temporal",
+    "neuron": "2_1",
+    "subtemas": [
+      "analise de mercado",
+      "analise temporal"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "status de empresas ativas",
+    "neuron": "5_4",
+    "subtemas": [
+      "associacao de ativos",
+      "status de empresas ativas"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "mapeamento de associacao",
+    "neuron": "4_4",
+    "subtemas": [
+      "associacao de dados",
+      "mapeamento de associacao"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "corretores financeiros",
+    "neuron": "5_1",
+    "subtemas": [
+      "cadastro de corretores",
+      "corretores financeiros"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "classificacao de imposto",
+    "neuron": "0_4",
+    "subtemas": [
+      "classificacao de imposto",
+      "classificacao tributaria"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "variacao de quantidade",
+    "neuron": "3_5",
+    "subtemas": [
+      "cotacoes por seguranca",
+      "variacao de quantidade"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "dados de mercado financeiro",
+    "neuron": "8_6",
+    "subtemas": [
+      "dados de mercado acionario",
+      "dados de mercado financeiro"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "perfil de lideranca corporativa",
+    "neuron": "3_3",
+    "subtemas": [
+      "empresa",
+      "perfil de lideranca corporativa"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "historico de holdings",
+    "neuron": "8_7",
+    "subtemas": [
+      "historico de holdings",
+      "titulos mobiliarios"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "horario de funcionamento",
+    "neuron": "4_8",
+    "subtemas": [
+      "horario de funcionamento",
+      "informacoes de contato"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "indicadores de mercado",
+    "neuron": "9_7",
+    "subtemas": [
+      "indicadores de mercado",
+      "serie temporal de mercado"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "industria",
+    "neuron": "1_2",
+    "subtemas": [
+      "industria",
+      "industria de empresas"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "renda tributavel",
+    "neuron": "1_5",
+    "subtemas": [
+      "perfis socioeconomicos tributarios",
+      "renda tributavel"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "tipos de pagamento",
+    "neuron": "2_7",
+    "subtemas": [
+      "tipos de pagamento",
+      "valores de pagamento"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 2
+  },
+  {
+    "macrotema": "transacoes de acoes",
+    "neuron": "8_3",
+    "subtemas": [
+      "transacoes de acoes"
+    ],
+    "frequencia_total": 2,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "associacao de corretoras",
+    "neuron": "4_2",
+    "subtemas": [
+      "associacao de corretoras"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "associacao watch list e ativo",
+    "neuron": "5_5",
+    "subtemas": [
+      "associacao watch list e ativo"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "categorias de mercado",
+    "neuron": "1_1",
+    "subtemas": [
+      "categorias de mercado"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "classificacao de ordens",
+    "neuron": "0_3",
+    "subtemas": [
+      "classificacao de ordens"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "cronologia de operacoes",
+    "neuron": "4_7",
+    "subtemas": [
+      "cronologia de operacoes"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "datas de vencimento",
+    "neuron": "2_8",
+    "subtemas": [
+      "datas de vencimento"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "desempenho corporativo",
+    "neuron": "2_2",
+    "subtemas": [
+      "desempenho corporativo"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "estrutura de comissao",
+    "neuron": "4_1",
+    "subtemas": [
+      "estrutura de comissao"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "faixas de cobranca",
+    "neuron": "1_6",
+    "subtemas": [
+      "faixas de cobranca"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "historico de precos",
+    "neuron": "9_3",
+    "subtemas": [
+      "historico de precos"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "lideranca",
+    "neuron": "3_4",
+    "subtemas": [
+      "lideranca"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "mapeamento de concorrentes",
+    "neuron": "2_4",
+    "subtemas": [
+      "mapeamento de concorrentes"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "monitoramento de ativos",
+    "neuron": "6_5",
+    "subtemas": [
+      "monitoramento de ativos"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "relacoes de mercado",
+    "neuron": "1_4",
+    "subtemas": [
+      "relacoes de mercado"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "vinculo item noticia",
+    "neuron": "8_9",
+    "subtemas": [
+      "vinculo item noticia"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "volatilidade de precos",
+    "neuron": "9_5",
+    "subtemas": [
+      "volatilidade de precos"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  },
+  {
+    "macrotema": "volume de transacoes",
+    "neuron": "8_0",
+    "subtemas": [
+      "volume de transacoes"
+    ],
+    "frequencia_total": 1,
+    "num_subtemas": 1
+  }
+]

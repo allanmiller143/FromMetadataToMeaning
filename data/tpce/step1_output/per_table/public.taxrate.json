@@ -1,0 +1,121 @@
+{
+  "schema": "public",
+  "table_name": "taxrate",
+  "row_count": 320,
+  "primary_key": [
+    "tx_id"
+  ],
+  "foreign_keys": [],
+  "columns": [
+    {
+      "name": "tx_id",
+      "type": "CHAR(4)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 320,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "AB1 ",
+          "AB2 ",
+          "AB3 ",
+          "AB4 ",
+          "AB5 ",
+          "AB6 ",
+          "AK1 ",
+          "AL1 ",
+          "AL2 ",
+          "AL3 ",
+          "AR1 ",
+          "AR2 ",
+          "AR3 ",
+          "AR4 ",
+          "AR5 "
+        ]
+      }
+    },
+    {
+      "name": "tx_name",
+      "type": "VARCHAR(50)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 317,
+        "null_percentage": 0.0,
+        "sample_values": [
+          "Ohio Income Tax for inherited wealth",
+          "Oklahoma Income Tax for the masses",
+          "Texas Income Tax for the masses",
+          "Prince Edward Island Income Tax for workers",
+          "Nova Scotia Income Tax for everyone else",
+          "Georgia Income Tax for blue collar workers",
+          "New Jersey Income Tax for school teachers",
+          "Hawaii Income Tax for everyone else",
+          "Oregon Income Tax for the masses",
+          "Oklahoma Income Tax for doctors and lawyers",
+          "Oklahoma Income Tax for inherited wealth",
+          "Georgia Income Tax for children",
+          "Montana Income Tax for school teachers",
+          "Vermont Income Tax for school teachers",
+          "New Jersey Income Tax for the masses"
+        ]
+      }
+    },
+    {
+      "name": "tx_rate",
+      "type": "NUMERIC(6, 5)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 214,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 0.132195,
+          "min": 0.0,
+          "max": 0.4864,
+          "stddev": 0.14165833008601583
+        },
+        "sample_values": [
+          "0.02870",
+          "0.02830",
+          "0.30500",
+          "0.36950",
+          "0.09330",
+          "0.02200",
+          "0.03180",
+          "0.04950",
+          "0.22200",
+          "0.01700",
+          "0.04670",
+          "0.03620",
+          "0.30770",
+          "0.32120",
+          "0.08750"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "tx_id": "US1 ",
+      "tx_name": "U.S. Income Tax Bracket for the poor",
+      "tx_rate": 0.15
+    },
+    {
+      "tx_id": "US2 ",
+      "tx_name": "U.S. Income Tax Bracket for the huddled masses",
+      "tx_rate": 0.275
+    },
+    {
+      "tx_id": "US3 ",
+      "tx_name": "U.S. Income Tax Bracket for the masses",
+      "tx_rate": 0.305
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 0.03,
+    "processed_at": "2026-12-06T13:41:59.468665",
+    "attempt": 1
+  }
+}

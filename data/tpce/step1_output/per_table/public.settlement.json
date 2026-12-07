@@ -1,0 +1,208 @@
+{
+  "schema": "public",
+  "table_name": "settlement",
+  "row_count": 288000,
+  "primary_key": [
+    "se_t_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_settlement_t",
+      "constrained_columns": [
+        "se_t_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "trade",
+      "referred_columns": [
+        "t_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "se_t_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 288000,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 200000000145440.5,
+          "min": 200000000000001.0,
+          "max": 200000000290880.0,
+          "stddev": 83969.96898238
+        },
+        "sample_values": [
+          "200000000000001",
+          "200000000000002",
+          "200000000000003",
+          "200000000000004",
+          "200000000000005",
+          "200000000000006",
+          "200000000000007",
+          "200000000000008",
+          "200000000000009",
+          "200000000000010",
+          "200000000000011",
+          "200000000000012",
+          "200000000000013",
+          "200000000000014",
+          "200000000000015"
+        ]
+      }
+    },
+    {
+      "name": "se_cash_type",
+      "type": "VARCHAR(40)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 2,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "Cash Account",
+            "count": 265030
+          },
+          {
+            "value": "Margin",
+            "count": 22970
+          }
+        ],
+        "sample_values": [
+          "Cash Account",
+          "Margin"
+        ]
+      }
+    },
+    {
+      "name": "se_cash_due_date",
+      "type": "DATE",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 11,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "2005-01-15",
+            "count": 28819
+          },
+          {
+            "value": "2005-01-08",
+            "count": 28804
+          },
+          {
+            "value": "2005-01-12",
+            "count": 28802
+          },
+          {
+            "value": "2005-01-07",
+            "count": 28801
+          },
+          {
+            "value": "2005-01-13",
+            "count": 28801
+          }
+        ],
+        "sample_values": [
+          "2005-01-05",
+          "2005-01-06",
+          "2005-01-07",
+          "2005-01-08",
+          "2005-01-09",
+          "2005-01-12",
+          "2005-01-13",
+          "2005-01-14",
+          "2005-01-15",
+          "2005-01-16",
+          "2005-01-19"
+        ]
+      }
+    },
+    {
+      "name": "se_amt",
+      "type": "NUMERIC(10, 2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 105658,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 68.06986538194444,
+          "min": -24101.0,
+          "max": 23939.9,
+          "stddev": 11451.64788668
+        },
+        "frequent_values": [
+          {
+            "value": "2078.97",
+            "count": 28
+          },
+          {
+            "value": "2467.57",
+            "count": 25
+          },
+          {
+            "value": "2452.62",
+            "count": 25
+          },
+          {
+            "value": "2117.83",
+            "count": 24
+          },
+          {
+            "value": "2194.55",
+            "count": 24
+          }
+        ],
+        "sample_values": [
+          "2892.20",
+          "-4328.80",
+          "2438.18",
+          "-5144.39",
+          "10058.19",
+          "5526.05",
+          "10145.91",
+          "-5562.65",
+          "-4983.83",
+          "10694.85",
+          "9845.92",
+          "-18882.78",
+          "-5385.49",
+          "-8825.13",
+          "-4353.84"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "se_t_id": 200000000000002,
+      "se_cash_type": "Cash Account",
+      "se_cash_due_date": "2005-01-05",
+      "se_amt": 4899.78
+    },
+    {
+      "se_t_id": 200000000000003,
+      "se_cash_type": "Cash Account",
+      "se_cash_due_date": "2005-01-05",
+      "se_amt": 5310.3
+    },
+    {
+      "se_t_id": 200000000000001,
+      "se_cash_type": "Cash Account",
+      "se_cash_due_date": "2005-01-05",
+      "se_amt": 5069.08
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 3.3,
+    "processed_at": "2026-12-06T13:41:59.371620",
+    "attempt": 1
+  }
+}

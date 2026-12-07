@@ -44,7 +44,7 @@ except Exception:
     ROOT_DIR = Path.cwd()
     
 
-DATA_DIR = ROOT_DIR / "data" / 'teixeira'
+DATA_DIR = ROOT_DIR / "data" / 'tpce'
 OUTPUT_DIR = DATA_DIR / "step1_output"
 PER_TABLE_DIR = OUTPUT_DIR / "per_table"
 

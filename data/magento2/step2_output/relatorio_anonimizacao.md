@@ -1,6 +1,6 @@
 # Relatório de Anonimização de Metadados
 
-**Data de Execução:** 13/09/2026 19:20:35
+**Data de Execução:** 06/12/2026 13:43:46
 
 ## Resumo
 

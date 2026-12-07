@@ -164,6 +164,10 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
     data_json = json.dumps(grid_data, ensure_ascii=False)
     macros_ordered = sorted(macrothemes, key=lambda x: x["frequencia_total"], reverse=True)
     macros_json = json.dumps([m['macrotema'] for m in macros_ordered[:20]], ensure_ascii=False)
+    macros_info_json = json.dumps(
+        [{"name": m["macrotema"], "neuron": m.get("neuron"),
+          "freq": m.get("frequencia_total"), "n": m.get("num_subtemas")}
+         for m in macros_ordered[:20]], ensure_ascii=False)
     metadata_json = json.dumps(metadata_dict or {}, ensure_ascii=False, default=str)
     table_theme_json = json.dumps(table_to_theme, ensure_ascii=False)
     table_themes_json = json.dumps(table_to_themes, ensure_ascii=False)
@@ -246,6 +250,10 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
         .grp-item:hover {{ background: var(--border); }}
         .grp-item.active {{ border-color: var(--primary); }}
         .grp-swatch {{ width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.65); }}
+        .sb-section {{ font-weight: bold; margin: 14px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 5px; font-size: 0.85rem; }}
+        .rd-title {{ display: flex; align-items: center; gap: 10px; margin-top: 2px; }}
+        .rd-title h2 {{ flex: 1; font-size: 1rem; line-height: 1.3; word-break: break-word; }}
+        .rd-tables {{ display: flex; flex-wrap: wrap; gap: 4px; }}
         .grp-name {{ flex: 1; min-width: 0; line-height: 1.3; word-break: break-word; }}
         .grp-item .macro-count {{ color: var(--text-muted); font-size: 0.72rem; white-space: nowrap; }}
         .sidebar-back {{ font-size: 0.75rem; color: var(--primary); cursor: pointer; margin-bottom: 6px; }}
@@ -434,7 +442,7 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
 
         /* FINDINGS PANEL */
         #findings-panel {{
-            width: 300px; background: var(--sidebar-bg); border-left: 1px solid var(--border);
+            width: 390px; background: var(--sidebar-bg); border-left: 1px solid var(--border);
             display: flex; flex-direction: column; transition: transform 0.3s ease;
             position: relative; z-index: 100; flex-shrink: 0;
         }}
@@ -456,7 +464,7 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
             line-height: 1;
         }}
         .remove-btn:hover {{ color: #ff4757; }}
-        .findings-footer {{ padding: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }}
+        .findings-footer {{ padding: 8px 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }}
         .export-findings-btn {{
             background: var(--bg); color: var(--text); border: 1px solid var(--border);
             padding: 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem;
@@ -466,6 +474,37 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
         .export-findings-btn.primary {{ background: var(--primary); color: #000; border: none; }}
         .export-findings-btn.primary:hover {{ opacity: 0.9; color: #000; }}
         .finding-status {{ font-size: 0.65rem; color: #2ecc71; font-weight: bold; margin-top: 5px; display: block; }}
+        #findings-toolbar {{ padding: 8px 15px; border-bottom: 1px solid var(--border); }}
+        #findings-toolbar input {{ width: 100%; box-sizing: border-box; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 0.78rem; outline: none; }}
+        .fi-empty {{ text-align: center; color: var(--text-muted); padding: 40px 10px; font-style: italic; font-size: 0.8rem; }}
+        .fi-head {{ cursor: pointer; padding-right: 18px; }}
+        .finding-item.open {{ cursor: default; }}
+        .fi-status-dot {{ display: inline-block; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; padding: 1px 7px; border-radius: 9px; color: #111; margin-bottom: 5px; }}
+        .fi-warn-badge {{ display: inline-block; font-size: 0.65rem; font-weight: 700; margin-left: 6px; color: #feca57; }}
+        .fi-meta {{ font-size: 0.72rem; color: var(--text-muted); }}
+        .fi-note-preview {{ font-size: 0.78rem; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+        .fi-muted {{ color: var(--text-muted); font-size: 0.7rem; }}
+        .fi-body {{ margin-top: 8px; border-top: 1px solid var(--border); padding-top: 4px; cursor: default; }}
+        .fi-label {{ display: block; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin: 12px 0 4px; }}
+        .fi-select, .fi-textarea, .fi-col-note {{ width: 100%; box-sizing: border-box; background: var(--sidebar-bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.78rem; padding: 6px 8px; outline: none; }}
+        .fi-textarea {{ resize: vertical; min-height: 70px; line-height: 1.4; }}
+        .fi-select:focus, .fi-textarea:focus, .fi-col-note:focus, #findings-toolbar input:focus {{ border-color: var(--primary); }}
+        .fi-kv {{ font-size: 0.76rem; margin-bottom: 3px; word-break: break-word; }}
+        .fi-rel {{ font-size: 0.74rem; margin-bottom: 6px; }}
+        .fi-warn-list {{ margin: 0; padding-left: 16px; font-size: 0.74rem; color: #feca57; }}
+        .fi-cols {{ margin-top: 12px; }}
+        .fi-cols summary {{ cursor: pointer; font-size: 0.74rem; font-weight: 600; color: var(--primary); }}
+        .fi-col {{ padding: 7px 0; border-bottom: 1px solid var(--border); }}
+        .fi-col:last-child {{ border-bottom: none; }}
+        .fi-col-name {{ font-size: 0.78rem; font-weight: 600; word-break: break-all; }}
+        .fi-col-samples {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 1px 0 4px; }}
+        .fi-actions {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }}
+        .fi-btn {{ background: var(--sidebar-bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 9px; font-size: 0.7rem; font-weight: 600; cursor: pointer; font-family: inherit; }}
+        .fi-btn:hover {{ border-color: var(--primary); color: var(--primary); }}
+        .fi-date {{ font-size: 0.6rem; color: var(--text-muted); text-align: right; margin-top: 8px; }}
+        .findings-footer .ff-row {{ display: flex; align-items: center; gap: 8px; }}
+        .findings-footer .ff-row .export-findings-btn {{ flex: 1; }}
+        .ff-label {{ font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }}
 
         #findings-trigger {{
             position: fixed; bottom: 20px; right: 340px; z-index: 500;
@@ -618,8 +657,8 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
                 <svg id="viz"></svg>
                 <div class="float-stack">
                     <div class="view-panel region-only" id="view-panel">
-                        <div class="vp-row vp-main"><span>Agrupamentos</span><label class="switch"><input type="checkbox" id="layer-groups" checked><span class="slider"></span></label></div>
-                        <div id="group-options">
+                        <div class="vp-row vp-main"><span>Agrupamentos</span><label class="switch"><input type="checkbox" id="layer-groups"><span class="slider"></span></label></div>
+                        <div id="group-options" class="hidden">
                             <div class="vp-row"><span>Contornos</span><label class="switch"><input type="checkbox" id="layer-borders" checked><span class="slider"></span></label></div>
                             <div class="vp-row"><span>Números</span><label class="switch"><input type="checkbox" id="layer-labels" checked><span class="slider"></span></label></div>
                             <div class="vp-note">Legenda dos grupos na lateral &#8594;</div>
@@ -641,18 +680,16 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
                         <h2>Meus Achados</h2>
                         <button class="modal-close" onclick="toggleFindings()">&times;</button>
                     </div>
-                    <input type="text" id="download-filename" placeholder="Título do arquivo" style="width: 100%; box-sizing: border-box; padding: 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: 0.8rem;">
+                    <input type="text" id="download-filename" placeholder="Título do relatório / nome do arquivo" style="width: 100%; box-sizing: border-box; padding: 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: 0.8rem;">
                 </div>
-                <div id="findings-list" class="findings-list">
-                    <div style="text-align: center; color: var(--text-muted); padding: 40px 0; font-style: italic; font-size: 0.8rem;">
-                        Nenhum achado salvo ainda.<br>Clique em "Salvar" nas tabelas.
-                    </div>
-                </div>
+                <div id="findings-toolbar"></div>
+                <div id="findings-list" class="findings-list"></div>
                 <div class="findings-footer">
-                    <button class="export-findings-btn primary" onclick="exportFindings('md')">Exportar Relatório (MD)</button>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                        <button class="export-findings-btn" onclick="exportFindings('csv')">CSV</button>
-                        <button class="export-findings-btn" onclick="exportFindings('json')">JSON</button>
+                    <div class="ff-row">
+                        <span class="ff-label">Exportar</span>
+                        <button class="export-findings-btn primary" onclick="exportFindings('md')" title="Relatório estruturado: bom para estudar ou subir em uma LLM">MD</button>
+                        <button class="export-findings-btn" onclick="exportFindings('csv')" title="Uma linha por coluna, abre no Excel">CSV</button>
+                        <button class="export-findings-btn" onclick="exportFindings('json')" title="Dados completos">JSON</button>
                     </div>
                 </div>
             </div>
@@ -716,6 +753,7 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
     <script>
         const data = {data_json};
         const macros = {macros_json};
+        const macrosInfo = {macros_info_json};
         const metadataDict = {metadata_json};
         const tableThemeMap = {table_theme_json};
         const tableThemesMap = {table_themes_json};
@@ -729,7 +767,7 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
         let activeRegion = null;
 
         // ===== AGRUPAMENTOS: visualização normal (U-Matrix) x visualização por grupos =====
-        const layerState = {{ groups: true, borders: true, labels: true }};
+        const layerState = {{ groups: false, borders: true, labels: true }};
         function groupsVisible() {{ return !!regionsData && layerState.groups; }}
 
         // No modo grupos cada hexágono recebe a cor da região, escurecida conforme a U-Matrix
@@ -805,7 +843,7 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
         }}
 
         // ===== ABAS Macrotemas | Grupos (só na lateral) =====
-        let legendTab = regionsData ? "groups" : "macros";   // com o switch ligado, abre direto em Grupos
+        let legendTab = "macros";   // ao ligar o switch Agrupamentos, abre direto em Grupos
         let sbListScroll = 0;
         let groupQuery = "";
         function groupRowsHtml() {{
@@ -837,10 +875,100 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
         }}
         // Clicar num grupo isola no mapa; clicar de novo desfaz
         function toggleRegionIdx(i) {{
-            const it = regionsData.items[i];
-            activeRegion = (activeRegion === it.id) ? null : it.id;
+            activeRegion = regionsData.items[i].id;
+            sbDetailScroll = 0;
+            regionTablesAll = false;
             applyFilters();
             refreshLegends();
+        }}
+        function closeRegionDetail() {{
+            activeRegion = null;
+            applyFilters();
+            refreshLegends();
+        }}
+        function toggleRegionTables() {{
+            regionTablesAll = !regionTablesAll;
+            renderSidebarStart();
+        }}
+        function backLabel() {{
+            return (groupsVisible() && activeRegion !== null) ? "Grupo " + activeRegion : "Macrotemas";
+        }}
+
+        // ===== DETALHE DO GRUPO: macrotemas que o compõem + tabelas mais frequentes =====
+        const REGION_TABLES_TOP = 20;
+        let sbDetailScroll = 0;
+        let regionTablesAll = false;
+        const regionDetailCache = new Map();
+        function regionDetail(id) {{
+            if (regionDetailCache.has(id)) return regionDetailCache.get(id);
+            const cells = data.filter(d => d.region === id && d.count > 0);
+            const macroMap = new Map();
+            const tabMap = new Map();
+            cells.forEach(d => {{
+                const k = d.macro || "Sem Macrotema";
+                let e = macroMap.get(k);
+                if (!e) {{ e = {{ name: k, total: 0, cells: 0, bestId: d.id, bestCount: 0 }}; macroMap.set(k, e); }}
+                e.total += d.count; e.cells++;
+                if (d.count > e.bestCount) {{ e.bestCount = d.count; e.bestId = d.id; }}
+                (d.themes || []).forEach(t => (t.tables || []).forEach(tab => {{
+                    const tk = cleanTableName(tab);
+                    let te = tabMap.get(tk);
+                    if (!te) {{ te = {{ key: tk, label: tab, theme: t.theme, n: 0, themes: new Set() }}; tabMap.set(tk, te); }}
+                    if (!te.themes.has(t.theme)) {{ te.themes.add(t.theme); te.n++; }}
+                    if (tab.includes(".") && !te.label.includes(".")) te.label = tab;
+                }}));
+            }});
+            const det = {{
+                macros: Array.from(macroMap.values()).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
+                tables: Array.from(tabMap.values()).sort((a, b) => b.n - a.n || a.key.localeCompare(b.key))
+            }};
+            regionDetailCache.set(id, det);
+            return det;
+        }}
+        function renderRegionDetail() {{
+            const it = regionById.get(activeRegion);
+            const det = regionDetail(it.id);
+            const maxM = det.macros.length ? det.macros[0].total : 1;
+            const shown = regionTablesAll ? det.tables : det.tables.slice(0, REGION_TABLES_TOP);
+            const eyeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            const macrosHtml = det.macros.map(m => `
+                <div class="macro-item" title="Abrir o neurônio com mais temas deste macrotema" onclick="selectNeuronFromList('${{m.bestId}}')">
+                    <div class="macro-main">
+                        <span>${{escapeHtml(m.name)}}</span>
+                        <div class="macro-bar"><div style="width: ${{(m.total / maxM * 100).toFixed(0)}}%"></div></div>
+                    </div>
+                    <span class="macro-count">${{m.total}} temas</span>
+                </div>`).join("");
+            const tablesHtml = shown.map(te => {{
+                const saved = savedTableNames.has(te.label);
+                const enc = encodeURIComponent(te.label);
+                const active = selectedTable !== null && selectedTable === te.key ? "active" : "";
+                return `<span class="table-chip"><span class="table-tag ${{saved ? 'saved' : ''}}" onclick="openTableModal(decodeURIComponent('${{enc}}'), decodeURIComponent('${{encodeURIComponent(te.theme)}}'))">${{saved ? '✓ ' : ''}}${{escapeHtml(te.label)}} <span class="theme-freq">(${{te.n}})</span></span><button class="table-eye ${{active}}" data-table="${{encodeURIComponent(te.key)}}" title="Mostrar no mapa onde esta tabela aparece" onmouseenter="previewTable(decodeURIComponent('${{enc}}'))" onmouseleave="previewTable(null)" onclick="event.stopPropagation(); toggleTableFocus(decodeURIComponent('${{enc}}'))">${{eyeSvg}}</button></span>`;
+            }}).join("");
+            const moreBtn = det.tables.length > REGION_TABLES_TOP
+                ? `<div class="sidebar-back" style="margin-top:10px;" onclick="toggleRegionTables()">${{regionTablesAll ? 'Mostrar menos' : 'Mostrar todas (' + det.tables.length + ')'}}</div>` : "";
+            sidebar.html(`
+                <div class="sidebar-header">
+                    <div class="sidebar-back" onclick="closeRegionDetail()">‹ Grupos</div>
+                    <div class="rd-title">
+                        <span class="grp-swatch" style="background:${{it.color}}">${{it.id}}</span>
+                        <h2>${{escapeHtml(it.name)}}</h2>
+                    </div>
+                    <div class="neuron-info">${{it.themes}} temas · ${{it.cells}} neurônios</div>
+                </div>
+                <div id="sb-detail" style="flex: 1; overflow-y: auto; padding: 0 20px 20px;">
+                    <div class="sb-section">Macrotemas do grupo (${{det.macros.length}})</div>
+                    ${{macrosHtml || '<div class="sb-hint" style="padding:0">Sem temas neste grupo.</div>'}}
+                    <div class="sb-section">Tabelas mais frequentes (${{shown.length}} de ${{det.tables.length}})</div>
+                    <div class="rd-tables">${{tablesHtml || '<span class="sb-hint" style="padding:0">Sem tabelas associadas.</span>'}}</div>
+                    ${{moreBtn}}
+                </div>
+            `);
+            const box = document.getElementById("sb-detail");
+            if (box) {{
+                box.scrollTop = sbDetailScroll;
+                box.addEventListener("scroll", () => {{ sbDetailScroll = box.scrollTop; }});
+            }}
         }}
         function tabsHtml() {{
             if (!groupsVisible()) return "";
@@ -895,7 +1023,9 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
         let sidebarFilter = "";
         let activeMacro = null;
         let selectedNeuronId = null;
-        let findings = JSON.parse(localStorage.getItem('som_findings') || '[]');
+        let findings = (function() {{
+            try {{ return JSON.parse(localStorage.getItem('som_findings') || '[]'); }} catch (e) {{ return []; }}
+        }})();
         let savedTableNames = new Set(findings.map(f => f.title));
 
         // ===== BUSCA POR TABELA / ÍNDICE TABELA -> HEXÁGONOS =====
@@ -1170,28 +1300,28 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
         }}
 
         function renderSidebarStart() {{
+            if (groupsVisible() && activeRegion !== null && regionById.has(activeRegion)) {{ renderRegionDetail(); return; }}
             const tab = currentTab();
             let hint, body, search = "";
             if (tab === "groups") {{
-                hint = "Clique em um grupo para isolá-lo no mapa";
+                hint = "Clique em um grupo para ver o que há nele (e isolá-lo no mapa)";
                 search = `<div class="sidebar-search"><input type="text" id="group-search" placeholder="Buscar grupo..." autocomplete="off" value="${{escapeHtml(groupQuery)}}" oninput="onGroupSearch(this.value)"></div>`;
                 body = groupRowsHtml();
             }} else {{
-                hint = "Ordenados por número de temas";
-                const items = data
-                    .filter(n => n.macro && n.count > 0)
-                    .sort((a, b) => b.count - a.count)
-                    .slice(0, 20)
-                    .map(n => ({{ name: n.macro, id: n.id, total: n.count }}));
-                const maxTotal = items.length ? items[0].total : 1;
+                hint = "Ordenados por frequência total";
+                const items = macrosInfo.map(mi => {{
+                    const nd = (mi.neuron && data.find(d => d.id === mi.neuron)) || data.find(d => d.macro === mi.name);
+                    return {{ name: mi.name, id: nd ? nd.id : null, freq: mi.freq || 0, n: mi.n != null ? mi.n : (nd ? nd.count : 0) }};
+                }});
+                const maxTotal = items.length && items[0].freq ? items[0].freq : 1;
                 body = items.map((it, i) => `
                     <div class="macro-item" onclick="selectNeuronFromList('${{it.id}}')">
                         <span class="macro-rank${{i < 3 ? ' top' : ''}}">${{i + 1}}</span>
                         <div class="macro-main">
-                            <span>${{it.name}}</span>
-                            <div class="macro-bar"><div style="width: ${{(it.total / maxTotal * 100).toFixed(0)}}%"></div></div>
+                            <span>${{escapeHtml(it.name)}}</span>
+                            <div class="macro-bar"><div style="width: ${{(it.freq / maxTotal * 100).toFixed(0)}}%"></div></div>
                         </div>
-                        <span class="macro-count">${{it.total}} temas</span>
+                        <span class="macro-count" style="text-align:right;" title="Frequência total · nº de temas">${{it.freq}}<br><span style="font-size:0.65rem;">${{it.n}} temas</span></span>
                     </div>`).join("");
             }}
             const tabs = tabsHtml();
@@ -1230,7 +1360,7 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
 
             let html = `
                 <div class="sidebar-header">
-                    ${{selectedNeuronId === d.id ? '<div class="sidebar-back" onclick="backToSidebarList()">‹ Macrotemas</div>' : ''}}
+                    ${{selectedNeuronId === d.id ? '<div class="sidebar-back" onclick="backToSidebarList()">‹ ' + backLabel() + '</div>' : ''}}
                     <div>
                         <h2 style="flex: 1;">${{d.macro || "Sem Macrotema"}}</h2>
                     </div>
@@ -1690,98 +1820,193 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
             return modalBody;
         }}
 
-        function addFinding(type, title, details, origin, event) {{
-            if (type !== "Tabela" || savedTableNames.has(title)) {{
-                return;
+        // ===== ACHADOS: notas editáveis, contexto guardado ao salvar e exportação (MD, CSV, JSON) =====
+        const FINDING_STATUS = {{
+            investigar: {{ label: "Investigar", color: "#feca57" }},
+            relevante:  {{ label: "Relevante",  color: "#2ecc71" }},
+            contexto:   {{ label: "Só contexto", color: "#54a0ff" }},
+            descartada: {{ label: "Descartada", color: "#8395a7" }}
+        }};
+        const FINDING_STATUS_ORDER = ["relevante", "investigar", "contexto", "descartada"];
+        let findingsFilter = {{ q: "" }};
+        const expandedFindings = new Set();
+        const expandedColumns = new Set();
+        let findingsSaveTimer = null;
+        let _findingIdSeq = Date.now();
+
+        function newFindingId() {{ return ++_findingIdSeq; }}
+
+        function persistFindings() {{
+            try {{ localStorage.setItem('som_findings', JSON.stringify(findings)); }}
+            catch (e) {{ console.warn("Não foi possível salvar os achados no navegador:", e); }}
+        }}
+        function persistFindingsSoon() {{
+            clearTimeout(findingsSaveTimer);
+            findingsSaveTimer = setTimeout(() => {{ findingsSaveTimer = null; persistFindings(); }}, 300);
+        }}
+        // não perde a última digitação se a página for fechada/recarregada
+        window.addEventListener("beforeunload", () => {{
+            if (findingsSaveTimer) {{ clearTimeout(findingsSaveTimer); findingsSaveTimer = null; persistFindings(); }}
+        }});
+
+        function normalizeFinding(f) {{
+            f = f || {{}};
+            if (!f.id) f.id = newFindingId();
+            if (!FINDING_STATUS[f.status]) f.status = "investigar";
+            if (typeof f.note !== "string") f.note = "";
+            if (!Array.isArray(f.temas)) f.temas = [];
+            if (!Array.isArray(f.columnDetails)) f.columnDetails = [];
+            // versões antigas guardavam o tema principal em "macrotema"
+            if (!f.temaPrincipal && f.macrotema && f.macrotema !== "N/A") f.temaPrincipal = f.macrotema;
+            return f;
+        }}
+
+        function tableMeta(name) {{
+            const clean = cleanTableName(name);
+            if (metadataDict[clean]) return metadataDict[clean];
+            const k = Object.keys(metadataDict).find(key => cleanTableName(key) === clean);
+            return k ? metadataDict[k] : null;
+        }}
+
+        function fmtNum(n) {{ return (n === null || n === undefined || n === "") ? "—" : Number(n).toLocaleString("pt-BR"); }}
+
+        // Tudo o que o app já sabe sobre a tabela no momento em que ela é salva.
+        function buildFindingSnapshot(title) {{
+            const key = cleanTableName(title);
+            const meta = tableMeta(title) || {{}};
+            const rowCount = (meta.row_count !== undefined && meta.row_count !== null) ? meta.row_count : null;
+
+            const columnDetails = (meta.columns || []).map(c => {{
+                const s = c.stats || {{}};
+                const ns = s.numeric_stats || {{}};
+                const nulls = (s.null_count !== undefined && s.null_count !== null) ? s.null_count : null;
+                return {{
+                    name: c.name,
+                    type: c.type || "",
+                    nullable: !!c.nullable,
+                    nullPct: (nulls !== null && rowCount) ? Math.round(nulls / rowCount * 10000) / 100 : null,
+                    distinct: (s.distinct_count !== undefined && s.distinct_count !== null) ? s.distinct_count : null,
+                    min: (ns.min !== undefined && ns.min !== null) ? String(ns.min).substring(0, 40) : null,
+                    max: (ns.max !== undefined && ns.max !== null) ? String(ns.max).substring(0, 40) : null,
+                    sample_values: (s.sample_values || []).slice(0, 5).map(v => (v === null || v === undefined) ? "NULL" : String(v).substring(0, 60)),
+                    note: ""
+                }};
+            }});
+
+            // Onde a tabela aparece no mapa + temas
+            const entry = tableIndex.get(key);
+            const hexes = [];
+            const themeSet = new Set();
+            if (entry) {{
+                entry.hexes.forEach((n, id) => {{
+                    const d = data.find(x => x.id === id);
+                    if (!d) return;
+                    const ths = d.themes.filter(t => (t.tables || []).some(tb => cleanTableName(tb) === key));
+                    ths.forEach(t => themeSet.add(t.theme));
+                    const ri = (d.region !== null && d.region !== undefined) ? regionById.get(d.region) : null;
+                    hexes.push({{ x: d.x, y: d.y, macro: d.macro || null, themes: ths.map(t => t.theme),
+                                 region: ri ? ri.id : null, regionName: ri ? ri.name : null }});
+                }});
             }}
-            
-            const id = Date.now();
-            const cleanTableName = title.includes(".") ? title.split(".")[1] : title;
-            const tableData = metadataDict[cleanTableName];
-            
-            let macrotemaInfo = tableThemeMap[cleanTableName.split('.').pop()] || "";
-            let temasRelacionados = [];
-            
-            data.forEach(d => {{
-                if (d.themes) {{
-                    d.themes.forEach(t => {{
-                        if (t.tables && t.tables.includes(title)) {{
-                            if (!macrotemaInfo) macrotemaInfo = t.theme || "";
-                            if (!temasRelacionados.includes(t.theme)) temasRelacionados.push(t.theme);
-                        }}
-                    }});
-                }}
+            const themesInfo = tableThemesMap[key] || [];
+            const macrotemas = [];
+            themesInfo.forEach(it => {{ if (it.macro && !macrotemas.includes(it.macro)) macrotemas.push(it.macro); }});
+            hexes.forEach(h => {{ if (h.macro && !macrotemas.includes(h.macro)) macrotemas.push(h.macro); }});
+            themesInfo.forEach(it => themeSet.add(it.theme));
+
+            const fksOut = (meta.foreign_keys || []).map(fk => ({{
+                table: fk.referred_table, cols: fk.constrained_columns || [], refCols: fk.referred_columns || []
+            }}));
+            const fksIn = [];
+            Object.entries(metadataDict).forEach(([otherName, otherData]) => {{
+                (otherData.foreign_keys || []).forEach(fk => {{
+                    if (cleanTableName(fk.referred_table) === key) {{
+                        fksIn.push({{ table: (tableIndex.get(cleanTableName(otherName)) || {{}}).label || otherName, cols: fk.constrained_columns || [], refCols: fk.referred_columns || [] }});
+                    }}
+                }});
             }});
-            
-            const rowCount = tableData?.row_count || "N/A";
-            const columnCount = tableData?.columns?.length || "N/A";
-            const columnDetails = tableData?.columns
-            ? tableData.columns.map(c => ({{
-                name: c.name,
-                type: c.type,
-                sample_values: c.stats.sample_values ? c.stats.sample_values.slice(0, 5) : []
-                }}))
-            : []; 
-            
-            findings.push({{ 
-                id, 
-                type: "Tabela", 
-                title, 
-                macrotema: macrotemaInfo || "N/A",
-                temas: temasRelacionados,
-                rowCount,
-                columnCount,
-                columnDetails,
-                origin: origin || "N/A", 
-                date: new Date().toLocaleString(), 
-                saved: true 
+
+            const warnings = [];
+            columnDetails.forEach(c => {{
+                if (c.nullPct !== null && c.nullPct >= 90) warnings.push("A coluna " + c.name + " está " + c.nullPct + "% nula.");
+                if (c.distinct === 1 && rowCount > 1) warnings.push("A coluna " + c.name + " tem um único valor em todas as linhas.");
             }});
-            
+            if (rowCount === 0) warnings.push("Tabela vazia (0 linhas).");
+            if (rowCount !== null && rowCount >= 10000000) warnings.push("Tabela grande (" + fmtNum(rowCount) + " linhas): use filtros ao consultar.");
+            if (!fksOut.length && !fksIn.length) warnings.push("Sem chaves estrangeiras registradas: as ligações com outras tabelas precisam ser deduzidas pelos nomes das colunas.");
+
+            return {{
+                temaPrincipal: tableThemeMap[key] || (themeSet.size ? Array.from(themeSet)[0] : ""),
+                temas: Array.from(themeSet),
+                macrotemas: macrotemas,
+                hexes: hexes,
+                rowCount: rowCount,
+                columnCount: columnDetails.length,
+                columnDetails: columnDetails,
+                fksOut: fksOut,
+                fksIn: fksIn,
+                warnings: warnings
+            }};
+        }}
+
+        // Aplica o snapshot preservando o que o pesquisador escreveu (notas das colunas)
+        function applySnapshot(f) {{
+            const snap = buildFindingSnapshot(f.title);
+            const oldNotes = new Map((f.columnDetails || []).map(c => [c.name, c.note || ""]));
+            snap.columnDetails.forEach(c => {{ if (oldNotes.get(c.name)) c.note = oldNotes.get(c.name); }});
+            Object.assign(f, snap);
+            f.v2 = true;
+            return f;
+        }}
+
+        function ensureEnriched(f) {{
+            if (f.v2) return f;
+            if (!tableMeta(f.title)) {{ f.v2 = true; return f; }}   // sem metadados: mantém o que já havia
+            return applySnapshot(f);
+        }}
+
+        function addFinding(type, title, details, origin, event) {{
+            if (type !== "Tabela" || savedTableNames.has(title)) return;
+            const f = normalizeFinding({{
+                id: newFindingId(), type: "Tabela", title: title, origin: origin || title,
+                date: new Date().toLocaleString()
+            }});
+            applySnapshot(f);
+            findings.push(f);
             savedTableNames.add(title);
-            localStorage.setItem('som_findings', JSON.stringify(findings));
+            persistFindings();
             updateFindingsCount();
-            
+
             if (event && event.target) {{
                 const btn = event.target;
                 btn.innerText = "✓ Salvo";
                 btn.style.background = "#2ecc71";
                 btn.disabled = true;
             }}
-            
             if (selectedNeuronId) {{
                 const d = data.find(x => x.id === selectedNeuronId);
                 updateSidebar(d);
             }}
-            
-            if (document.getElementById("findings-panel").style.display !== "none") {{
-                updateFindingsList();
-            }}
+            if (document.getElementById("findings-panel").style.display !== "none") updateFindingsList();
         }}
 
         function removeFinding(id) {{
             const finding = findings.find(f => f.id === id);
-            if (finding) {{
-                savedTableNames.delete(finding.title);
-            }}
+            if (!finding) return;
+            savedTableNames.delete(finding.title);
             findings = findings.filter(f => f.id !== id);
-            localStorage.setItem('som_findings', JSON.stringify(findings));
+            expandedFindings.delete(id);
+            persistFindings();
             updateFindingsCount();
             updateFindingsList();
-            
+
             if (selectedNeuronId) {{
                 const d = data.find(x => x.id === selectedNeuronId);
                 updateSidebar(d);
             }}
-            
-            const modalTitle = document.getElementById("modal-table-name").textContent;
-            if (finding && finding.title === modalTitle) {{
-                const addBtn = document.getElementById("add-table-finding-btn");
-                addBtn.innerText = "Salvar Tabela";
-                addBtn.style.background = "";
-                addBtn.disabled = false;
-                const cleanTableName = modalTitle.includes('.') ? modalTitle.split('.')[1] : modalTitle;
-                const tableData = metadataDict[cleanTableName];
-                addBtn.onclick = (e) => addFinding('Tabela', modalTitle.replace(/'/g, "\\\\'"), `Linhas: ${{tableData.row_count || "N/A"}} | Colunas: ${{tableData.columns ? tableData.columns.length : "N/A"}}`, modalTitle, e);
+            const overlay = document.getElementById("modal-overlay");
+            if (overlay.classList.contains("active") && document.getElementById("modal-table-name").textContent === finding.title) {{
+                _renderTableModal(finding.title, false);   // reabilita o botão "Salvar Tabela"
             }}
         }}
 
@@ -1789,106 +2014,173 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
             document.getElementById("findings-count").innerText = findings.length;
         }}
 
-        function updateFindingsList() {{
-            const list = document.getElementById("findings-list");
-            if (findings.length === 0) {{
-                list.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 40px 0; font-style: italic; font-size: 0.8rem;">Nenhum achado salvo ainda.<br>Clique em "Salvar" nas tabelas.</div>`;
-                return;
-            }}
-            
-            list.innerHTML = findings.map(f => `
-                <div class="finding-item" onclick="openTableModal('${{f.title.replace(/'/g, "\\'")}}')">
-                    <button class="remove-btn" onclick="event.stopPropagation(); removeFinding(${{f.id}})" title="Remover">&times;</button>
-                    <span class="finding-type">Tabela</span>
-                    <span class="finding-title">${{f.title}}</span>
-                    <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">
-                        <strong>Tema:</strong> ${{f.macrotema}}
-                    </div>
-                    <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 2px;">
-                        <strong>Linhas:</strong> ${{f.rowCount}} | <strong>Colunas:</strong> ${{f.columnCount}}
-                    </div>
-                    <div style="color: var(--text-muted); font-size: 0.6rem; margin-top: 8px; text-align: right;">
-                        ${{f.date}}
-                    </div>
-                    ${{f.saved ? '<span class="finding-status">✓ Salvo</span>' : ''}}
-                </div>
-            `).join("");
+        // ---------- edição ----------
+        function getFinding(id) {{ return findings.find(f => f.id === id); }}
+
+        function toggleFindingCard(id) {{
+            if (expandedFindings.has(id)) expandedFindings.delete(id); else expandedFindings.add(id);
+            renderFindingsList();
+        }}
+        function setFindingStatus(id, status) {{
+            const f = getFinding(id);
+            if (!f || !FINDING_STATUS[status]) return;
+            f.status = status;
+            persistFindings();
+            updateFindingsList();
+        }}
+        function onFindingNote(id, value) {{
+            const f = getFinding(id);
+            if (!f) return;
+            f.note = value;
+            persistFindingsSoon();
+        }}
+        function onColumnNote(id, idx, value) {{
+            const f = getFinding(id);
+            if (!f || !f.columnDetails[idx]) return;
+            f.columnDetails[idx].note = value;
+            persistFindingsSoon();
+        }}
+        function onColumnsToggle(id, isOpen) {{
+            if (isOpen) expandedColumns.add(id); else expandedColumns.delete(id);
+        }}
+        function openFindingTable(id) {{
+            const f = getFinding(id);
+            if (f) openTableModal(f.title, f.temaPrincipal || null);
+        }}
+        function onFindingsSearch(v) {{
+            findingsFilter.q = v;
+            renderFindingsList();
         }}
 
-        function exportFindings(format) {{
+        // ---------- painel ----------
+        function findingMatches(f) {{
+            const q = normalizeText(findingsFilter.q);
+            if (!q) return true;
+            const hay = normalizeText([
+                f.title, f.note, f.temaPrincipal, (f.temas || []).join(" "),
+                (f.macrotemas || []).join(" "),
+                (f.columnDetails || []).map(c => c.name + " " + (c.note || "")).join(" ")
+            ].join(" "));
+            return q.split(" ").every(tk => hay.includes(tk));
+        }}
+
+        function renderFindingsToolbar() {{
+            const box = document.getElementById("findings-toolbar");
+            if (!box) return;
+            box.innerHTML = `<input type="text" id="findings-search" placeholder="Buscar nos achados..." autocomplete="off" value="${{escapeHtml(findingsFilter.q)}}" oninput="onFindingsSearch(this.value)">`;
+        }}
+
+        function findingTableChip(name) {{
+            const enc = encodeURIComponent(name);
+            return `<span class="table-tag" onclick="event.stopPropagation(); openTableModal(decodeURIComponent('${{enc}}'))">${{escapeHtml(name)}}</span>`;
+        }}
+
+        function findingCardHtml(f) {{
+            const st = FINDING_STATUS[f.status];
+            const open = expandedFindings.has(f.id);
+            const firstLine = (f.note || "").split("\\n")[0].slice(0, 110);
+            const preview = f.note
+                ? `<div class="fi-note-preview">${{escapeHtml(firstLine)}}</div>`
+                : `<div class="fi-note-preview fi-muted">Sem nota. Clique para adicionar.</div>`;
+            const warnBadge = (f.warnings && f.warnings.length)
+                ? `<span class="fi-warn-badge" title="${{escapeHtml(f.warnings.join("\\n"))}}">⚠ ${{f.warnings.length}}</span>` : "";
+
+            let html = `
+                <div class="finding-item${{open ? ' open' : ''}}" style="border-left: 3px solid ${{st.color}}">
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeFinding(${{f.id}})" title="Remover">&times;</button>
+                    <div class="fi-head" onclick="toggleFindingCard(${{f.id}})">
+                        <span class="fi-status-dot" style="background:${{st.color}}">${{st.label}}</span>${{warnBadge}}
+                        <span class="finding-title">${{escapeHtml(f.title)}}</span>
+                        <div class="fi-meta">${{f.temaPrincipal ? escapeHtml(f.temaPrincipal) + ' · ' : ''}}${{fmtNum(f.rowCount)}} linhas · ${{f.columnCount !== undefined ? f.columnCount : '—'}} colunas</div>
+                        ${{open ? '' : preview}}
+                    </div>`;
+
+            if (open) {{
+                const statusOptions = FINDING_STATUS_ORDER.map(s =>
+                    `<option value="${{s}}"${{f.status === s ? ' selected' : ''}}>${{FINDING_STATUS[s].label}}</option>`).join("");
+                const groups = [];
+                (f.hexes || []).forEach(h => {{ if (h.region !== null && h.region !== undefined) {{ const label = "Grupo " + h.region + (h.regionName ? ": " + h.regionName : ""); if (!groups.includes(label)) groups.push(label); }} }});
+                const coords = (f.hexes || []).map(h => "(" + h.x + ", " + h.y + ")").join(" ");
+
+                html += `<div class="fi-body">
+                    <label class="fi-label">Status</label>
+                    <select class="fi-select" onchange="setFindingStatus(${{f.id}}, this.value)">${{statusOptions}}</select>
+
+                    <label class="fi-label">Minha nota (por que esta tabela importa, o que descobri)</label>
+                    <textarea class="fi-textarea" rows="4" placeholder="Ex.: guarda o cadastro de pacientes; ligar com atendimentos por paciente_id..." oninput="onFindingNote(${{f.id}}, this.value)">${{escapeHtml(f.note || "")}}</textarea>`;
+
+                if (f.warnings && f.warnings.length) {{
+                    html += `<label class="fi-label">Alertas</label><ul class="fi-warn-list">${{f.warnings.map(w => `<li>${{escapeHtml(w)}}</li>`).join("")}}</ul>`;
+                }}
+
+                html += `<label class="fi-label">Contexto no mapa</label>
+                    <div class="fi-kv"><b>Tema:</b> ${{escapeHtml(f.temaPrincipal || "—")}}</div>
+                    ${{(f.macrotemas || []).length ? `<div class="fi-kv"><b>Macrotema(s):</b> ${{f.macrotemas.map(escapeHtml).join(", ")}}</div>` : ''}}
+                    ${{groups.length ? `<div class="fi-kv"><b>Grupo(s):</b> ${{groups.map(escapeHtml).join("; ")}}</div>` : ''}}
+                    ${{coords ? `<div class="fi-kv"><b>Neurônio(s):</b> ${{coords}}</div>` : ''}}`;
+
+                if ((f.fksOut || []).length || (f.fksIn || []).length) {{
+                    html += `<label class="fi-label">Relacionamentos (FK)</label>`;
+                    (f.fksOut || []).forEach(fk => {{
+                        html += `<div class="fi-rel"><span class="fk-direction fk-out">→ referencia</span> ${{findingTableChip(fk.table)}}<div class="fi-muted">${{escapeHtml(fk.cols.join(", "))}} → ${{escapeHtml(fk.refCols.join(", "))}}</div></div>`;
+                    }});
+                    (f.fksIn || []).forEach(fk => {{
+                        html += `<div class="fi-rel"><span class="fk-direction fk-in">← referenciada por</span> ${{findingTableChip(fk.table)}}<div class="fi-muted">${{escapeHtml(fk.cols.join(", "))}} → ${{escapeHtml(fk.refCols.join(", "))}}</div></div>`;
+                    }});
+                }}
+
+                if ((f.columnDetails || []).length) {{
+                    const colsHtml = f.columnDetails.map((c, i) => {{
+                        const bits = [];
+                        if (c.type) bits.push(escapeHtml(c.type));
+                        if (c.nullPct !== null && c.nullPct !== undefined) bits.push(c.nullPct + "% nulos");
+                        if (c.distinct !== null && c.distinct !== undefined) bits.push(fmtNum(c.distinct) + " distintos");
+                        const samples = (c.sample_values || []).slice(0, 3).join(", ");
+                        return `<div class="fi-col">
+                            <div class="fi-col-name">${{escapeHtml(c.name)}} <span class="fi-muted">${{bits.join(" · ")}}</span></div>
+                            ${{samples ? `<div class="fi-muted fi-col-samples" title="${{escapeHtml(samples)}}">ex.: ${{escapeHtml(samples)}}</div>` : ''}}
+                            <input type="text" class="fi-col-note" placeholder="O que significa? (sua descrição)" value="${{escapeHtml(c.note || "")}}" oninput="onColumnNote(${{f.id}}, ${{i}}, this.value)">
+                        </div>`;
+                    }}).join("");
+                    html += `<details class="fi-cols" ${{expandedColumns.has(f.id) ? 'open' : ''}} ontoggle="onColumnsToggle(${{f.id}}, this.open)">
+                        <summary>Colunas (${{f.columnDetails.length}}) — descreva as que você decifrou</summary>${{colsHtml}}</details>`;
+                }}
+
+                html += `<div class="fi-actions">
+                        <button class="fi-btn" onclick="openFindingTable(${{f.id}})">Abrir tabela</button>
+                    </div>
+                    <div class="fi-date">Salvo em ${{escapeHtml(f.date || "")}}</div>
+                </div>`;
+            }}
+            html += `</div>`;
+            return html;
+        }}
+
+        function renderFindingsList() {{
+            const list = document.getElementById("findings-list");
+            if (!list) return;
+            const prevScroll = list.scrollTop;
             if (findings.length === 0) {{
-                alert("Adicione alguns achados antes de exportar!");
+                list.innerHTML = `<div class="fi-empty">Nenhum achado salvo ainda.<br>Abra uma tabela e clique em "Salvar Tabela".</div>`;
                 return;
             }}
-            
-            let content = "";
-            const customFilename = document.getElementById("download-filename").value.trim();
-            let filename = (customFilename || "meus_achados_som") + "." + format;
-            let mimeType = "text/plain";
-            
-            if (format === 'json') {{
-                content = JSON.stringify(findings, null, 2);
-                mimeType = "application/json";
-                
-            }} else if (format === 'csv') {{
-                const headers = [
-                    "Tabela", 
-                    "Tema", 
-                    "Temas", 
-                    "Linhas", 
-                    "Colunas", 
-                    "Detalhes das Colunas",
-                    "Data"
-                ];
+            findings.forEach(ensureEnriched);
+            const shown = findings.filter(findingMatches);
+            list.innerHTML = shown.length
+                ? shown.map(findingCardHtml).join("")
+                : `<div class="fi-empty">Nenhum achado corresponde ao filtro.</div>`;
+            list.scrollTop = prevScroll;
+        }}
 
-                const rows = findings.map(f => {{
-                    const columnDetailsStr = (f.columnDetails || [])
-                        .map(c => `${{c.name}} (${{c.type}}) [${{(c.sample_values || []).join(" | ")}}]`)
-                        .join(" || ");
+        function updateFindingsList() {{
+            renderFindingsToolbar();
+            renderFindingsList();
+        }}
 
-                    return [
-                        f.title, 
-                        f.macrotema, 
-                        f.temas.join("; "),
-                        f.rowCount,
-                        f.columnCount,
-                        columnDetailsStr,
-                        f.date
-                    ]
-                    .map(v => `"${{String(v).replace(/"/g, '""')}}"`
-                    ).join(",");
-                }});
+        // ---------- exportações ----------
+        function safeFileName(s) {{ return (s || "").replace(/[\\\\/:*?"<>|]+/g, "_").trim() || "meus_achados_som"; }}
 
-                content = headers.join(",") + "\\n" + rows.join("\\n");
-                mimeType = "text/csv";
-                
-            }} else if (format === 'md') {{
-                content = "# Relatório de Achados - Análise SOM\\n\\n";
-                content += `Gerado em: ${{new Date().toLocaleString()}}\\n\\n`;
-
-                findings.forEach(f => {{
-                    content += `## ${{f.title}}\\n`;
-                    content += `- **Tema:** ${{f.macrotema}}\\n`;
-                    content += `- **Temas Relacionados:** ${{f.temas.length > 0 ? f.temas.join(", ") : "Nenhum"}}\\n`;
-                    content += `- **Linhas:** ${{f.rowCount}}\\n`;
-                    content += `- **Colunas:** ${{f.columnCount}}\\n`;
-
-                    content += `- **Detalhes das Colunas:**\\n`;
-                    if (f.columnDetails && f.columnDetails.length > 0) {{
-                        f.columnDetails.forEach(c => {{
-                            const samples = (c.sample_values || []).join(', ') || 'N/A';
-                            content += `  - ${{c.name}} (${{c.type}}) → exemplos: ${{samples}}\\n`;
-                        }});
-                    }} else {{
-                        content += `  - Nenhum detalhe disponível\\n`;
-                    }}
-
-                    content += `- **Data:** ${{f.date}}\\n\\n`;
-                }});
-
-                mimeType = "text/markdown";
-            }}
-            
+        function downloadText(content, filename, mimeType) {{
             const blob = new Blob([content], {{ type: mimeType }});
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -1898,6 +2190,179 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
+        }}
+
+        function reportTitle() {{
+            const el = document.getElementById("download-filename");
+            return (el && el.value.trim()) || "Achados da exploração do banco";
+        }}
+
+        // Tabelas na ordem do relatório: por status (relevante primeiro, descartada por último) e nome
+        function orderedFindings() {{
+            const rank = st => FINDING_STATUS_ORDER.indexOf(st);
+            return findings.slice().sort((a, b) => rank(a.status) - rank(b.status) || a.title.localeCompare(b.title));
+        }}
+
+        // Relações (FK) que existem entre as próprias tabelas salvas
+        function savedRelations() {{
+            const byKey = new Map(findings.map(f => [cleanTableName(f.title), f]));
+            const rels = [];
+            findings.forEach(f => (f.fksOut || []).forEach(fk => {{
+                const target = byKey.get(cleanTableName(fk.table));
+                if (target) rels.push({{ from: f.title, to: target.title, cols: fk.cols, refCols: fk.refCols }});
+            }}));
+            return rels;
+        }}
+
+        function groupLabels(f) {{
+            const out = [];
+            (f.hexes || []).forEach(h => {{
+                if (h.region !== null && h.region !== undefined) {{
+                    const l = "Grupo " + h.region + (h.regionName ? ": " + h.regionName : "");
+                    if (!out.includes(l)) out.push(l);
+                }}
+            }});
+            return out;
+        }}
+
+        function mdCell(v) {{ return String(v === null || v === undefined ? "" : v).replace(/\\|/g, "\\\\|").replace(/\\n/g, " "); }}
+
+        function buildFindingsMarkdown(title) {{
+            const bt = s => "`" + s + "`";
+            const L = [];
+            const list = orderedFindings();
+            const rels = savedRelations();
+            const frange = c => (c.min !== null && c.min !== undefined && c.max !== null && c.max !== undefined) ? c.min + " … " + c.max : "";
+
+            L.push("# " + title, "");
+            L.push("Gerado em " + new Date().toLocaleString("pt-BR") + " · " + list.length + " tabela(s) selecionada(s)", "");
+            L.push("## Como ler este arquivo", "");
+            L.push("Este arquivo reúne tabelas que um pesquisador selecionou ao explorar um banco de dados que ele não conhecia. As informações têm origens diferentes e estão separadas:", "");
+            L.push("- **Parte 1 — Dados da tabela:** lidos do próprio banco (nome, linhas, colunas, tipos, estatísticas, chaves estrangeiras). Exemplos de valores e estatísticas vêm de amostras e podem não representar a tabela inteira.");
+            L.push("- **Parte 2 — Classificação do pipeline:** tema, macrotema e grupo foram atribuídos automaticamente por um método de agrupamento (mapa auto-organizável). **Não foram verificados e podem estar errados.** Trate como hipótese, nunca como fato sobre a tabela.");
+            L.push("- **Anotações do pesquisador:** status, notas e descrições de colunas escritos à mão. Aparecem em um bloco próprio dentro de cada tabela, na Parte 1.", "");
+            L.push("Para responder perguntas sobre o banco, baseie-se na Parte 1. Use apenas as tabelas, colunas e relacionamentos listados aqui; se algo não aparece, diga que não sabe em vez de supor.", "");
+
+            // ===== PARTE 1 =====
+            L.push("# PARTE 1 — Dados da tabela (extraídos do banco)", "");
+            L.push("## Visão geral", "");
+            L.push("| Tabela | Linhas | Colunas |");
+            L.push("|---|---|---|");
+            list.forEach(f => L.push("| " + bt(f.title) + " | " + fmtNum(f.rowCount) + " | " + (f.columnCount !== undefined ? f.columnCount : "—") + " |"));
+            L.push("");
+
+            if (rels.length) {{
+                L.push("## Relações (FK) entre as tabelas selecionadas", "");
+                rels.forEach(r => L.push("- " + bt(r.from) + " (" + r.cols.join(", ") + ") → " + bt(r.to) + " (" + r.refCols.join(", ") + ")"));
+                L.push("");
+            }}
+
+            list.forEach(f => {{
+                L.push("## " + bt(f.title), "");
+                L.push("- **Linhas:** " + fmtNum(f.rowCount) + " · **Colunas:** " + (f.columnCount !== undefined ? f.columnCount : "—"), "");
+                if ((f.warnings || []).length) {{ L.push("**Alertas (calculados a partir dos dados da tabela):**", ""); f.warnings.forEach(w => L.push("- " + w)); L.push(""); }}
+                if ((f.columnDetails || []).length) {{
+                    L.push("**Colunas:**", "");
+                    L.push("| Coluna | Tipo | Nulos | Distintos | Faixa | Exemplos |");
+                    L.push("|---|---|---|---|---|---|");
+                    f.columnDetails.forEach(c => {{
+                        L.push("| " + bt(c.name) + " | " + mdCell(c.type) + " | " + ((c.nullPct !== null && c.nullPct !== undefined) ? c.nullPct + "%" : "") + " | " + ((c.distinct !== null && c.distinct !== undefined) ? fmtNum(c.distinct) : "") + " | " + mdCell(frange(c)) + " | " + mdCell((c.sample_values || []).join(", ")) + " |");
+                    }});
+                    L.push("");
+                }}
+                if ((f.fksOut || []).length || (f.fksIn || []).length) {{
+                    L.push("**Chaves estrangeiras:**", "");
+                    (f.fksOut || []).forEach(fk => L.push("- referencia " + bt(fk.table) + ": " + fk.cols.join(", ") + " → " + fk.refCols.join(", ")));
+                    (f.fksIn || []).forEach(fk => L.push("- referenciada por " + bt(fk.table) + ": " + fk.cols.join(", ") + " → " + fk.refCols.join(", ")));
+                    L.push("");
+                }}
+                const colNotes = (f.columnDetails || []).filter(c => c.note);
+                L.push("**Anotações do pesquisador** (escritas à mão, não vêm do banco):", "");
+                L.push("- Status: " + FINDING_STATUS[f.status].label);
+                if (f.note) L.push("- Nota:", "", f.note.split("\\n").map(x => "  > " + x).join("\\n"), "");
+                if (colNotes.length) {{ L.push("- Descrições das colunas:"); colNotes.forEach(c => L.push("  - " + bt(c.name) + ": " + c.note.replace(/\\n/g, " "))); }}
+                L.push("");
+            }});
+
+            // ===== PARTE 2 =====
+            L.push("# PARTE 2 — Classificação do pipeline (não verificada)", "");
+            L.push("> Tema, macrotema e grupo foram atribuídos automaticamente pelo método de agrupamento e podem conter erros. Use como pista de onde procurar, não como descrição confiável da tabela.", "");
+            L.push("| Tabela | Tema principal | Temas | Macrotema(s) | Grupo(s) no mapa | Neurônio(s) (x, y) |");
+            L.push("|---|---|---|---|---|---|");
+            list.forEach(f => {{
+                const coords = (f.hexes || []).map(h => "(" + h.x + ", " + h.y + ")").join(" ");
+                L.push("| " + bt(f.title) + " | " + mdCell(f.temaPrincipal || "") + " | " + mdCell((f.temas || []).join("; ")) + " | " + mdCell((f.macrotemas || []).join("; ")) + " | " + mdCell(groupLabels(f).join("; ")) + " | " + mdCell(coords) + " |");
+            }});
+            L.push("");
+            return L.join("\\n");
+        }}
+
+        // Uma linha por coluna. Cada bloco de colunas tem origem diferente (veja o prefixo do cabeçalho).
+        function buildFindingsCsv() {{
+            const headers = ["Banco: tabela", "Banco: linhas da tabela", "Banco: coluna", "Banco: tipo", "Banco: % nulos", "Banco: valores distintos", "Banco: mínimo", "Banco: máximo", "Banco: exemplos",
+                             "Pesquisador: status", "Pesquisador: nota da tabela", "Pesquisador: descrição da coluna",
+                             "Pipeline: tema principal", "Pipeline: temas", "Pipeline: macrotema(s)", "Pipeline: grupo(s)"];
+            const q = v => '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
+            const rows = [];
+            orderedFindings().forEach(f => {{
+                const cols = (f.columnDetails || []);
+                const tail = [FINDING_STATUS[f.status].label, f.note || ""];
+                const pipe = [f.temaPrincipal || "", (f.temas || []).join("; "), (f.macrotemas || []).join("; "), groupLabels(f).join("; ")];
+                if (!cols.length) rows.push([f.title, f.rowCount, "", "", "", "", "", "", ""].concat(tail, [""], pipe));
+                cols.forEach(c => rows.push([f.title, f.rowCount, c.name, c.type, c.nullPct, c.distinct, c.min, c.max, (c.sample_values || []).join(" | ")].concat(tail, [c.note || ""], pipe)));
+            }});
+            return "﻿" + headers.map(q).join(",") + "\\n" + rows.map(r => r.map(q).join(",")).join("\\n");
+        }}
+
+        function buildFindingsJson(title) {{
+            const fk = x => ({{ tabela: x.table, colunas: x.cols, colunas_referenciadas: x.refCols }});
+            return {{
+                titulo: title,
+                exportado_em: new Date().toISOString(),
+                aviso: "dados_da_tabela vem do banco. classificacao_pipeline foi atribuida automaticamente por um metodo de agrupamento e nao foi verificada. anotacoes_do_pesquisador foram escritas a mao.",
+                tabelas: orderedFindings().map(f => {{
+                    const desc = {{}};
+                    (f.columnDetails || []).forEach(c => {{ if (c.note) desc[c.name] = c.note; }});
+                    return {{
+                        nome: f.title,
+                        dados_da_tabela: {{
+                            linhas: f.rowCount,
+                            colunas: (f.columnDetails || []).map(c => ({{
+                                nome: c.name, tipo: c.type, aceita_nulo: c.nullable, nulos_pct: c.nullPct,
+                                valores_distintos: c.distinct, minimo: c.min, maximo: c.max, exemplos: c.sample_values || []
+                            }})),
+                            fks_saindo: (f.fksOut || []).map(fk),
+                            fks_entrando: (f.fksIn || []).map(fk),
+                            alertas: f.warnings || []
+                        }},
+                        classificacao_pipeline: {{
+                            tema_principal: f.temaPrincipal || null,
+                            temas: f.temas || [],
+                            macrotemas: f.macrotemas || [],
+                            grupos: groupLabels(f),
+                            neuronios: (f.hexes || []).map(h => [h.x, h.y])
+                        }},
+                        anotacoes_do_pesquisador: {{ status: f.status, nota: f.note || "", descricoes_das_colunas: desc }}
+                    }};
+                }})
+            }};
+        }}
+
+        function exportFindings(format) {{
+            if (findings.length === 0) {{
+                alert("Adicione alguns achados antes de exportar!");
+                return;
+            }}
+            findings.forEach(ensureEnriched);
+            const title = reportTitle();
+            const base = safeFileName(document.getElementById("download-filename").value.trim() || "meus_achados_som");
+            if (format === "md") {{
+                downloadText(buildFindingsMarkdown(title), base + ".md", "text/markdown;charset=utf-8");
+            }} else if (format === "csv") {{
+                downloadText(buildFindingsCsv(), base + ".csv", "text/csv;charset=utf-8");
+            }} else if (format === "json") {{
+                downloadText(JSON.stringify(buildFindingsJson(title), null, 2), base + ".json", "application/json");
+            }}
         }}
 
         // ===== GRAFO DE RELACIONAMENTOS =====
@@ -2657,6 +3122,7 @@ def build_interactive_map_v3(som, themes, embeddings, macrothemes, occurrences, 
             render(); 
             buildLegend(); 
             updateSidebar(null);
+            findings.forEach(normalizeFinding);
             updateFindingsCount();
         }}, 100);
     </script>

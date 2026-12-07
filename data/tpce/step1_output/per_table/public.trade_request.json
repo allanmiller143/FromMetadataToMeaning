@@ -1,0 +1,101 @@
+{
+  "schema": "public",
+  "table_name": "trade_request",
+  "row_count": 0,
+  "primary_key": [
+    "tr_t_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_trade_request_b",
+      "constrained_columns": [
+        "tr_b_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "broker",
+      "referred_columns": [
+        "b_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_trade_request_s",
+      "constrained_columns": [
+        "tr_s_symb"
+      ],
+      "referred_schema": "public",
+      "referred_table": "security",
+      "referred_columns": [
+        "s_symb"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_trade_request_t",
+      "constrained_columns": [
+        "tr_t_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "trade",
+      "referred_columns": [
+        "t_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_trade_request_tt",
+      "constrained_columns": [
+        "tr_tt_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "trade_type",
+      "referred_columns": [
+        "tt_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "tr_t_id",
+      "type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "tr_tt_id",
+      "type": "CHAR(3)",
+      "nullable": false
+    },
+    {
+      "name": "tr_s_symb",
+      "type": "CHAR(15)",
+      "nullable": false
+    },
+    {
+      "name": "tr_qty",
+      "type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "tr_bid_price",
+      "type": "NUMERIC(8, 2)",
+      "nullable": false
+    },
+    {
+      "name": "tr_b_id",
+      "type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "sample_rows": [],
+  "execution": {
+    "status": "success",
+    "seconds": 0.02,
+    "processed_at": "2026-12-06T13:42:19.448129",
+    "attempt": 1
+  }
+}

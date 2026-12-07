@@ -273,7 +273,7 @@ def run_script(
 st.sidebar.title("EsqueMapa")
 
 # Seleção de Dataset
-datasets = ["magento2", "teixeira", "nhanes"]
+datasets = ["magento2", "teixeira", "nhanes", 'tpce']
 selected_dataset = st.sidebar.selectbox("Selecione o Dataset:", datasets)
 DATA_DIR = ROOT_DIR / "data" / selected_dataset
 

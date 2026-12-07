@@ -31,7 +31,7 @@ random.seed(SEED)
 np.random.seed(SEED)
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT_DIR / "data" / "teixeira"
+DATA_DIR = ROOT_DIR / "data" / "tpce"
 INPUT_DIR = DATA_DIR / "step3_output"
 OUTPUT_DIR = DATA_DIR / "step5_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -136,12 +136,19 @@ def grid_search_som(data):
 
     # N = len(data)
 
+    # grid = {
+    #     "x": [5,6,7,8,9,10],
+    #     "y": [5,6,7,8,9,10],
+    #     "sigma": [1.0, 2.0, 3.0],
+    #     "learning_rate": [0.5, 0.25, 0.1, 0.05],
+    #     "iterations": [2000, 5000,10000]
+    # }
     grid = {
-        "x": [18],
-        "y": [16],
-        "sigma": [2.5],
-        "learning_rate": [0.1],
-        "iterations": [2000]
+        "x": [10],
+        "y": [10],
+        "sigma": [2.0],
+        "learning_rate": [0.25],
+        "iterations": [10000]
     }
 
     best = None

@@ -1,0 +1,235 @@
+{
+  "schema": "public",
+  "table_name": "company_competitor",
+  "row_count": 1500,
+  "primary_key": [
+    "cp_co_id",
+    "cp_comp_co_id",
+    "cp_in_id"
+  ],
+  "foreign_keys": [
+    {
+      "name": "fk_company_competitor_co1",
+      "constrained_columns": [
+        "cp_co_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "company",
+      "referred_columns": [
+        "co_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_company_competitor_co2",
+      "constrained_columns": [
+        "cp_comp_co_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "company",
+      "referred_columns": [
+        "co_id"
+      ],
+      "options": {},
+      "comment": null
+    },
+    {
+      "name": "fk_company_competitor_in",
+      "constrained_columns": [
+        "cp_in_id"
+      ],
+      "referred_schema": "public",
+      "referred_table": "industry",
+      "referred_columns": [
+        "in_id"
+      ],
+      "options": {},
+      "comment": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "cp_co_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 500,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4300000250.5,
+          "min": 4300000001.0,
+          "max": 4300000500.0,
+          "stddev": 144.385415117776
+        },
+        "frequent_values": [
+          {
+            "value": "4300000041",
+            "count": 3
+          },
+          {
+            "value": "4300000365",
+            "count": 3
+          },
+          {
+            "value": "4300000351",
+            "count": 3
+          },
+          {
+            "value": "4300000299",
+            "count": 3
+          },
+          {
+            "value": "4300000156",
+            "count": 3
+          }
+        ],
+        "sample_values": [
+          "4300000001",
+          "4300000002",
+          "4300000003",
+          "4300000004",
+          "4300000005",
+          "4300000006",
+          "4300000007",
+          "4300000008",
+          "4300000009",
+          "4300000010",
+          "4300000011",
+          "4300000012",
+          "4300000013",
+          "4300000014",
+          "4300000015"
+        ]
+      }
+    },
+    {
+      "name": "cp_comp_co_id",
+      "type": "BIGINT",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 467,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "avg": 4300000281.77,
+          "min": 4300000003.0,
+          "max": 4300000500.0,
+          "stddev": 133.935731927137
+        },
+        "frequent_values": [
+          {
+            "value": "4300000378",
+            "count": 7
+          },
+          {
+            "value": "4300000365",
+            "count": 6
+          },
+          {
+            "value": "4300000390",
+            "count": 6
+          },
+          {
+            "value": "4300000346",
+            "count": 6
+          },
+          {
+            "value": "4300000305",
+            "count": 6
+          }
+        ],
+        "sample_values": [
+          "4300000156",
+          "4300000351",
+          "4300000365",
+          "4300000299",
+          "4300000252",
+          "4300000422",
+          "4300000080",
+          "4300000346",
+          "4300000035",
+          "4300000167",
+          "4300000270",
+          "4300000371",
+          "4300000249",
+          "4300000114",
+          "4300000498"
+        ]
+      }
+    },
+    {
+      "name": "cp_in_id",
+      "type": "CHAR(2)",
+      "nullable": false,
+      "stats": {
+        "null_count": 0,
+        "distinct_count": 74,
+        "null_percentage": 0.0,
+        "frequent_values": [
+          {
+            "value": "RB",
+            "count": 130
+          },
+          {
+            "value": "BD",
+            "count": 87
+          },
+          {
+            "value": "SP",
+            "count": 81
+          },
+          {
+            "value": "SM",
+            "count": 76
+          },
+          {
+            "value": "CE",
+            "count": 61
+          }
+        ],
+        "sample_values": [
+          "RN",
+          "CX",
+          "RT",
+          "CK",
+          "RR",
+          "PP",
+          "BS",
+          "AE",
+          "CF",
+          "CL",
+          "CN",
+          "OI",
+          "BC",
+          "AT",
+          "AR"
+        ]
+      }
+    }
+  ],
+  "sample_rows": [
+    {
+      "cp_co_id": 4300000001,
+      "cp_comp_co_id": 4300000034,
+      "cp_in_id": "SP"
+    },
+    {
+      "cp_co_id": 4300000001,
+      "cp_comp_co_id": 4300000035,
+      "cp_in_id": "SP"
+    },
+    {
+      "cp_co_id": 4300000001,
+      "cp_comp_co_id": 4300000036,
+      "cp_in_id": "SP"
+    }
+  ],
+  "execution": {
+    "status": "success",
+    "seconds": 0.04,
+    "processed_at": "2026-12-06T13:41:34.533417",
+    "attempt": 1
+  }
+}

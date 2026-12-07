@@ -178,10 +178,10 @@ def main():
     SCRIPT_DIR = Path(__file__).resolve().parent
 
     # Configurações padrão
-    input_file = "./data/magento2/step1_output/metadata.json"
-    output_file = "./data/magento2/step2_output/metadata.json"
-    filter_report_file = "./data/magento2/step2_output/relatorio_filtragem.md"
-    anon_report_file = "./data/magento2/step2_output/relatorio_anonimizacao.md"
+    input_file = "./data/tpce/step1_output/metadata.json"
+    output_file = "./data/tpce/step2_output/metadata.json"
+    filter_report_file = "./data/tpce/step2_output/relatorio_filtragem.md"
+    anon_report_file = "./data/tpce/step2_output/relatorio_anonimizacao.md"
     config_file = str(SCRIPT_DIR / "sensitive_columns.json")
 
     # Verificar argumentos da linha de comando
