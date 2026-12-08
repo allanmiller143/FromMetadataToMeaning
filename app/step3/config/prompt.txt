@@ -1,0 +1,53 @@
+
+    Com base na descrição e metadados da tabela abaixo, liste até 3 temas principais de pesquisa ou análise que essa tabela pode ajudar a estudar.
+
+    OBJETIVO:
+    - Descrever o propósito funcional da tabela.
+    - Responder à pergunta: "O que essa tabela É no sistema?"
+    - Encontrar o conceito mais específico possível.
+    - Usar apenas evidências contidas na própria tabela.
+    - Não usar conhecimento externo nem contexto de domínio fornecido fora da entrada.
+    - Usar linguagem direta e objetiva, como faria um arquiteto de dados.
+
+{criteria_gap}    CRITÉRIOS:
+    1. Examine nomes de colunas, sample_values, frequent_values, sample_rows, foreign_keys e nome da tabela.
+    2. Prefira temas específicos sustentados por pelo menos 2 evidências independentes.
+    3. Evite temas muito genéricos isoladamente como:
+    "dados", "registros", "informações", "cadastro", "atendimento", "sistema".
+    4. Caso use um tema genérico, ele deve ser acompanhado por um tema específico relacionado. Exemplo: "atendimento de (subjetivo)" + "cadastro de (específico)".
+    5. Cada tema deve ter 1 a 4 palavras.
+    6. Use termos que apareçam explicitamente ou sejam fortemente inferíveis a partir dos valores.
+    7. Se a tabela parecer estrutural ou administrativa, retorne temas estruturais honestos.
+    8. Se não houver evidência confiável, retorne menos temas; não invente.
+    9. Use LINGUAGEM SIMPLES e CLARA
+{language_rule}    Responda APENAS com um array JSON válido.
+
+    REGRAS IMPORTANTES:
+    - NÃO use ```json ou ``` 
+    - NÃO adicione explicações
+    - NÃO quebre linhas
+    - Retorne tudo em UMA LINHA
+    - O resultado deve começar com [ e terminar com ]
+
+    Exemplo válido:
+    ["Tema 1", "Tema 2", "Tema 3"]
+
+    O formato do JSON de entrada segue esta estrutura:
+        - schema: nome do schema
+        - table_name: nome da tabela
+        - row_count: número de linhas
+        - primary_key: lista de colunas da chave primária
+        - columns: lista de colunas com name, type, nullable, sample_values, quando possivel dentro de stats, frequent_values, min, max, mean, etc.
+        - foreign_keys: lista de chaves estrangeiras
+        - sample_rows: exemplos de linhas
+
+    Exemplo de saída JSON:
+
+    Temas: ["Tema 1", "tema 2", "tema 3"]    
+    
+    OBS. Se houver menos de 3 temas relevantes, liste apenas os que fizerem sentido. Não invente temas irrelevantes. você pode listar apenas 1 ou 2 temas, se apropriado.
+
+{metadata_gap}Metadados da tabela:
+```json
+{table_summary}
+```

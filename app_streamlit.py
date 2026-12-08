@@ -81,6 +81,17 @@ def run_script(
     if extra_env:
         script_env.update(extra_env)
 
+    # Garante que os subprocessos encontrem os módulos do projeto
+    existing_pythonpath = script_env.get("PYTHONPATH")
+
+    script_env["PYTHONPATH"] = os.pathsep.join(
+        path for path in [
+            str(ROOT_DIR),
+            existing_pythonpath
+        ]
+        if path
+    )
+
     # Saída em blocos de código
     output_container = st.empty()
     error_container = st.empty()
@@ -865,163 +876,21 @@ elif step == "2. Filtragem":
 # STEP 3
 # =========================================================
 elif step == "3. LLMs":
-    import json
 
-    st.header("🤖 Step 3: Geração de Temas com LLMs")
-    st.markdown(
-        """
-Execute cada modelo **3 vezes** para avaliar consistência e variabilidade dos resultados.  
-Os outputs serão utilizados no Step 4.
-"""
+    from app.step3.step3_controls import (
+        render_run_controls,
+        render_topics
     )
 
-    if "running_step3" not in st.session_state:
-        st.session_state.running_step3 = False
-
-    def run_all_models():
-        models = [
-            ("OpenAI (GPT)", "gpt.py"),
-            ("DeepSeek", "deepseek.py"),
-            ("Mistral", "mistral.py"),
-        ]
-
-        total_runs = len(models) * 3
-        current_run = 0
-
-        global_progress = st.progress(0)
-        status_text = st.empty()
-        model_status = {name: st.empty() for name, _ in models}
-
-        for model_name, script_name in models:
-            script = APP_DIR / "step3" / script_name
-            model_status[model_name].info(f"{model_name} • aguardando execução...")
-
-            for run in range(1, 4):
-                status_text.markdown(
-                    f"### 🔄 Executando: **{model_name}** • Run {run}/3"
-                )
-                model_status[model_name].warning(
-                    f"{model_name} • executando run {run}/3..."
-                )
-
-                with st.spinner(f"{model_name} • Run {run}..."):
-                    run_script(script, args=[str(run)], live_output=True)
-
-                model_status[model_name].info(
-                    f"{model_name} • concluído {run}/3 runs"
-                )
-
-                current_run += 1
-                global_progress.progress(current_run / total_runs)
-
-            model_status[model_name].success(
-                f"{model_name} finalizado ✅ (3/3 runs)"
-            )
-
-        status_text.success("🎉 Todos os modelos foram executados com sucesso!")
-        st.session_state.running_step3 = False
-
-    if st.button("▶ Rodar TODOS os modelos", disabled=st.session_state.running_step3):
-        st.session_state.running_step3 = True
-        run_all_models()
+    render_run_controls(
+        data_dir=DATA_DIR,
+        app_dir=APP_DIR,
+        run_script=run_script
+    )
 
     st.divider()
-    st.subheader("📁 Arquivos Gerados")
 
-    st.markdown(
-        """
-        <style>
-        .json-card-container {
-            max-height: 600px;
-            overflow-y: auto;
-            border: 1px solid #e6e9ef;
-            border-radius: 5px;
-            padding: 18px 18px 14px 18px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-            margin-bottom: 16px;
-        }
-        .json-card-container::-webkit-scrollbar {
-            width: 8px;
-        }
-        .json-card-container::-webkit-scrollbar-thumb {
-            background-color: #d1d5db;
-            border-radius: 5px;
-        }
-        .json-card-container::-webkit-scrollbar-track {
-            background-color: #f3f4f6;
-        }
-        .json-card-title {
-            font-size: 1.0rem;
-            font-weight: 700;
-            word-break: break-word;
-            margin-bottom: 12px;
-        }
-        .json-table-block {
-            padding: 5px 12px;
-            margin-bottom: 8px;
-            border-radius: 12px;
-        }
-        .json-table-name {
-            font-size: 0.88rem;
-            font-weight: 600;
-            word-break: break-word;
-        }
-        .json-topics {
-            margin: 4px 0 0 0;
-            padding-left: 16px;
-            font-size: 0.75rem;
-            list-style-type: circle;
-        }
-        .json-topics li {
-            margin-bottom: 2px;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    step3_dir = DATA_DIR / "step3_output"
-    if step3_dir.exists():
-        files = sorted([f for f in step3_dir.glob("*.json") if "temp" not in str(f)])
-
-        if files:
-            cols = st.columns(3)
-
-            for i, f in enumerate(files):
-                with cols[i % 3]:
-                    try:
-                        with open(f, "r", encoding="utf-8") as json_file:
-                            data = json.load(json_file)
-
-                        # Container com scroll
-                        html = "<div class='json-card-container'>"
-                        html += f"<div class='json-card-title'>✅ {f.name}</div>"
-
-                        for table_name, topics in data.items():
-                            html += "<div class='json-table-block'>"
-                            html += f"<div class='json-table-name'>{table_name}</div>"
-
-                            if isinstance(topics, list) and topics:
-                                html += "<ul class='json-topics'>"
-                                for topic in topics:
-                                    html += f"<li>{topic}</li>"
-                                html += "</ul>"
-                            else:
-                                html += "<div class='json-topics'>Sem temas.</div>"
-
-                            html += "</div>"
-
-                        html += "</div>"
-
-                        st.markdown(html, unsafe_allow_html=True)
-
-                    except Exception as e:
-                        st.warning(f"Falha ao abrir {f.name}: {e}")
-        else:
-            st.info("Nenhum arquivo gerado ainda.")
-    else:
-        st.warning("Diretório de saída ainda não foi criado.")
-
+    render_topics(DATA_DIR)
 # =========================================================
 # STEP 4
 # =========================================================

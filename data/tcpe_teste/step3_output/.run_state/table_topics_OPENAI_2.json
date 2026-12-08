@@ -1,0 +1,21 @@
+{
+  "signature": {
+    "dataset": "tcpe_teste",
+    "model": "OPENAI",
+    "api_model": "gpt-4o-mini",
+    "run": 2,
+    "temperature": 0.0,
+    "max_tokens": 120,
+    "metadata_sha256": "4de4bf31ffbbe4df6db522197771a02df0b8da65400176ccc2fa6910603b8977",
+    "prompt_sha256": "1319b3d5e4a71d219bb89631f4afb28a60a7997d51378c3b769f195d539ac1db"
+  },
+  "legacy_unverified": false,
+  "status": "complete",
+  "oversized_compact_tables": [],
+  "structural_fallback_tables": [
+    "public.news_item"
+  ],
+  "fallback_policy": "structural_v1",
+  "preflight_structural_tables": [],
+  "deferred_rate_limits": []
+}

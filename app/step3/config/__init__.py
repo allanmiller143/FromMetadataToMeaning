@@ -1,0 +1,1 @@
+"""Configurações compartilhadas das LLMs."""
