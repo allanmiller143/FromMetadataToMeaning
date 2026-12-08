@@ -7,7 +7,7 @@ filtrado-mas-ainda-não-anonimizado.
 
 Pipeline (um único comando, um único arquivo de dados salvo no final):
     1) Lê o metadata.json bruto.
-    2) Filtra em memória: remove APENAS tabelas com row_count igual a 0.
+    2) Filtra em memória conforme a opção de manter tabelas vazias.
     3) Anonimiza em memória o resultado filtrado (usando
        anonymize_metadata.anonymize_metadata_data()).
     4) Salva SOMENTE o JSON final já filtrado E anonimizado.
@@ -26,7 +26,7 @@ from dotenv import dotenv_values
 
 from anonymize_metadata import anonymize_metadata_data, generate_report as generate_anon_report
 
-def generate_report(metadata, filtered_metadata, removed_tables, output_file: str):
+def generate_report(metadata, filtered_metadata, removed_tables, output_file: str, keep_empty_tables: bool = True):
     """
     Gera um relatório em Markdown com as estatísticas da filtragem.
     
@@ -41,6 +41,13 @@ def generate_report(metadata, filtered_metadata, removed_tables, output_file: st
     filtered_count = len(filtered_metadata)
     removed_count = len(removed_tables)
     
+    criterion = (
+        "Todas as tabelas foram mantidas, inclusive as tabelas com `row_count = 0`."
+        if keep_empty_tables else
+        "Foram removidas apenas as tabelas com `row_count = 0` (tabelas vazias)."
+    )
+    percentage_removed = (removed_count / total_tables * 100) if total_tables else 0.0
+
     report = f"""# Relatório de Filtragem de Metadados
 
 **Data de Execução:** {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}
@@ -50,11 +57,11 @@ def generate_report(metadata, filtered_metadata, removed_tables, output_file: st
 - **Total de tabelas originais:** {total_tables}
 - **Tabelas mantidas:** {filtered_count}
 - **Tabelas removidas:** {removed_count}
-- **Percentual removido:** {(removed_count/total_tables)*100:.2f}%
+- **Percentual removido:** {percentage_removed:.2f}%
 
 ## Critério de Filtragem
 
-Foram removidas **apenas** as tabelas com `row_count = 0` (tabelas vazias).
+{criterion}
 
 ## Tabelas Removidas
 
@@ -81,8 +88,9 @@ Total de tabelas mantidas: **{filtered_count}**
 """
     
     # Calcular estatísticas das tabelas mantidas
-    if filtered_metadata:
-        row_counts = [t.get('row_count', 0) for t in filtered_metadata]
+    row_counts = [t.get("row_count") for t in filtered_metadata
+                  if isinstance(t.get("row_count"), (int, float)) and t["row_count"] >= 0]
+    if row_counts:
         min_rows = min(row_counts)
         max_rows = max(row_counts)
         avg_rows = sum(row_counts) / len(row_counts)
@@ -100,30 +108,35 @@ Total de tabelas mantidas: **{filtered_count}**
         for table in filtered_metadata[:20]:
             schema = table.get('schema', 'N/A')
             table_name = table.get('table_name', 'N/A')
-            row_count = table.get('row_count', 0)
-            report += f"| {schema} | {table_name} | {row_count:,} |\n"
+            row_count = table.get("row_count")
+            display_count = f"{row_count:,}" if isinstance(row_count, (int, float)) else "N/A"
+            report += f"| {schema} | {table_name} | {display_count} |\\n"
         
         if len(filtered_metadata) > 20:
             report += f"\n*... e mais {len(filtered_metadata) - 20} tabelas*\n"
     
+    if keep_empty_tables:
+        report += """
+## Justificativa da configuração
+
+As tabelas vazias foram mantidas por escolha do usuário. Seus metadados
+estruturais podem contribuir para a compreensão do esquema, mesmo sem registros.
+"""
+    else:
+        report += """
+## Justificativa da configuração
+
+As tabelas vazias foram removidas por escolha do usuário, reduzindo o
+volume de tabelas a classificar. Tabelas cujo row_count é desconhecido
+ou indica erro de contagem não são consideradas vazias.
+"""
+
     report += """
-## Justificativa Científica
-
-A remoção de tabelas com `row_count = 0` é justificada pelos seguintes motivos:
-
-1. **Ausência de Dados:** Tabelas vazias não contêm informações que possam contribuir para a análise ou geração de insights pela LLM.
-
-2. **Redução de Ruído:** A inclusão de metadados de tabelas vazias adiciona ruído informacional sem valor semântico ou estatístico.
-
-3. **Otimização de Recursos:** A remoção dessas tabelas reduz o tamanho do payload enviado para a LLM, otimizando o uso de tokens e melhorando a eficiência do processamento.
-
-4. **Foco em Dados Relevantes:** Manter apenas tabelas com dados reais permite que a LLM concentre sua análise em estruturas que efetivamente contêm informação.
-
 ---
 
 *Relatório gerado automaticamente pelo script de filtragem de metadados.*
 """
-    
+
     # Salvar relatório
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write(report)
@@ -132,7 +145,7 @@ A remoção de tabelas com `row_count = 0` é justificada pelos seguintes motivo
 
 
 def filter_and_anonymize(input_file: str, output_file: str, filter_report_file: str,
-                         anon_report_file: str, config_file: str):
+                         anon_report_file: str, config_file: str, keep_empty_tables: bool = True):
     
     with open(input_file, 'r', encoding='utf-8') as f:
         metadata = json.load(f)
@@ -140,26 +153,23 @@ def filter_and_anonymize(input_file: str, output_file: str, filter_report_file: 
     total_tables = len(metadata)
 
     # --- Etapa 1: filtragem (em memória) ---
-    # COMENTADO TEMPORARIAMENTE - MANTER TODAS AS TABELAS
-    # filtered_metadata = [
-    #     table for table in metadata
-    #     if table.get('row_count', 0) > 0
-    # ]
-    # 
-    # removed_tables = [
-    #     table for table in metadata
-    #     if table.get('row_count', 0) == 0
-    # ]
-    
-    # MANTER TODAS AS TABELAS (incluindo vazias)
-    filtered_metadata = metadata
-    removed_tables = []
-    
+    if keep_empty_tables:
+        filtered_metadata = metadata
+        removed_tables = []
+    else:
+        # Remover exclusivamente tabelas cuja contagem é zero.
+        filtered_metadata = [
+            table for table in metadata if table.get("row_count") != 0
+        ]
+        removed_tables = [
+            table for table in metadata if table.get("row_count") == 0
+        ]
+
     filtered_count = len(filtered_metadata)
     removed_count = len(removed_tables)
 
     # Relatório da filtragem
-    generate_report(metadata, filtered_metadata, removed_tables, filter_report_file)
+    generate_report(metadata, filtered_metadata, removed_tables, filter_report_file, keep_empty_tables=keep_empty_tables)
 
     # --- Etapa 2: anonimização ---
     anon_metadata, per_table_anonymized, per_table_content_pii, patterns, auto_anonymize_keys = \
@@ -246,7 +256,10 @@ def main():
 
     # Executar filtragem + anonimização em sequência
     try:
-        filter_and_anonymize(input_file, output_file, filter_report_file, anon_report_file, config_file)
+        keep_empty_tables = os.getenv("ESQUEMAPA_KEEP_EMPTY_TABLES", "1").strip() == "1"
+        print("Tabelas vazias: " + ("manter" if keep_empty_tables else "remover"))
+        filter_and_anonymize(input_file, output_file, filter_report_file, anon_report_file,
+                             config_file, keep_empty_tables=keep_empty_tables)
         print("Processo concluído com sucesso!")
         print(f"Metadata filtrado e anonimizado: {output_file}")
         print(f"Relatório de filtragem: {filter_report_file}")

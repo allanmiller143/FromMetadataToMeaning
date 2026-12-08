@@ -1,6 +1,6 @@
 import json
 from typing import Dict, Any, Optional, Iterable
-from step3.mistral import summarize_table
+from step3.models.mistral import summarize_table
 
 
 # =============================================================================

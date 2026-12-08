@@ -224,6 +224,22 @@ def connect(engine_str):
 # =========================================================
 # Estatísticas avançadas de coluna (adaptado para MySQL)
 # =========================================================
+def list_tables(inspector):
+    tables = []
+    for schema in inspector.get_schema_names():
+        if schema in ("mysql", "information_schema", "performance_schema", "sys"):
+            continue
+        for tbl in inspector.get_table_names(schema=schema):
+            tables.append((schema, tbl))
+    return sorted(tables, key=lambda x: (x[0], x[1]))
+
+def qualified_table(schema, table):
+    """Identificador MySQL qualificado pelo schema inspecionado."""
+    def quote(value):
+        return "`" + str(value).replace("`", "``") + "`"
+    return f"{quote(schema)}.{quote(table)}"
+
+
 def get_column_advanced_stats(conn, schema, table, column_info, row_count):
     col_name = column_info["name"]
     col_type_str = str(column_info["type"]).upper()
@@ -237,7 +253,7 @@ def get_column_advanced_stats(conn, schema, table, column_info, row_count):
             SELECT
                 SUM(CASE WHEN `{col_name}` IS NULL THEN 1 ELSE 0 END) AS null_count,
                 COUNT(DISTINCT `{col_name}`) AS distinct_count
-            FROM `{table}`
+            FROM {qualified_table(schema, table)}
         """)
         result = conn.execute(q_stats).first()
 
@@ -252,7 +268,7 @@ def get_column_advanced_stats(conn, schema, table, column_info, row_count):
                     MIN(`{col_name}`) AS min_val,
                     MAX(`{col_name}`) AS max_val,
                     STDDEV(`{col_name}`) AS stddev_val
-                FROM `{table}`
+                FROM {qualified_table(schema, table)}
             """)
             num_result = conn.execute(q_numeric).first()
 
@@ -266,7 +282,7 @@ def get_column_advanced_stats(conn, schema, table, column_info, row_count):
         if TOP_N_FREQUENT_VALUES > 0 and stats.get("distinct_count", 0) < (row_count * 0.5):
             q_freq = text(f"""
                 SELECT `{col_name}`, COUNT(*) AS frequency
-                FROM `{table}`
+                FROM {qualified_table(schema, table)}
                 WHERE `{col_name}` IS NOT NULL
                 GROUP BY `{col_name}`
                 ORDER BY frequency DESC
@@ -281,7 +297,7 @@ def get_column_advanced_stats(conn, schema, table, column_info, row_count):
 
         q_sample = text(f"""
             SELECT DISTINCT `{col_name}`
-            FROM `{table}`
+            FROM {qualified_table(schema, table)}
             WHERE `{col_name}` IS NOT NULL
             LIMIT 15
         """)
@@ -309,7 +325,7 @@ def extract_table_metadata(inspector, conn, schema, table):
 
     row_count = 0
     try:
-        q_count = text(f'SELECT COUNT(*) FROM `{table}`')
+        q_count = text(f'SELECT COUNT(*) FROM {qualified_table(schema, table)}')
         row_count = conn.execute(q_count).scalar()
     except Exception as e:
         print(f"Erro COUNT(*) em {fullname}: {e}")
@@ -343,7 +359,7 @@ def extract_table_metadata(inspector, conn, schema, table):
 
     if SAMPLE_ROWS > 0 and row_count > 0:
         try:
-            qs = text(f'SELECT * FROM `{table}` LIMIT :lim')
+            qs = text(f'SELECT * FROM {qualified_table(schema, table)} LIMIT :lim')
             sample_df = pd.read_sql(qs, conn, params={"lim": SAMPLE_ROWS})
             meta["sample_rows"] = sample_df.to_dict(orient="records")
         except Exception as e:

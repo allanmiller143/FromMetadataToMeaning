@@ -743,13 +743,22 @@ elif step == "1. Extração":
 # =========================================================
 elif step == "2. Filtragem":
     st.header("Step 2: Filtragem de Metadados")
-    st.write("Remove tabelas com row_count = 0.")
+    keep_empty_tables = st.checkbox(
+        "Manter tabelas vazias",
+        value=True,
+        key=f"keep_empty_tables_{selected_dataset}",
+        help="Desmarque para remover apenas tabelas com row_count = 0."
+    )
 
     if st.button("Executar Filtragem"):
         script = APP_DIR / "step2" / "filter_metadata.py"
 
         with st.spinner("Executando filtragem..."):
-            ok = run_script(script, live_output=True)
+            ok = run_script(
+                script,
+                live_output=True,
+                extra_env={"ESQUEMAPA_KEEP_EMPTY_TABLES": "1" if keep_empty_tables else "0"}
+            )
 
     # Contagens reais dos arquivos já produzidos; não estima progresso.
     import json

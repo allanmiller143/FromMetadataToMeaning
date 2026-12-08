@@ -8,7 +8,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 # Importa o que precisamos do script original (sem rodar o main)
-from step3.mistral import (
+from step3.models.mistral import (
     load_env,
     load_metadata,
     llm_suggest_topics_with_meta,
