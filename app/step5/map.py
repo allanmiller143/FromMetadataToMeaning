@@ -32,7 +32,7 @@ _PALETTES = {                      # ordem de uso dos tons: (médio, forte, clar
 def _region_palette(labels, palette="vivo"):
     """Cores das regiões no mapa: paleta curada (Tailwind) e regiões vizinhas sempre bem diferentes.
     palette: "vivo" (padrão), "pastel" ou "forte". Devolve uma lista de '#rrggbb', uma por região."""
-    from regioes import hex_neighbors
+    from app.step6.regioes import hex_neighbors
     labels = np.asarray(labels)
     x_dim, y_dim = labels.shape
     k = int(labels.max()) + 1

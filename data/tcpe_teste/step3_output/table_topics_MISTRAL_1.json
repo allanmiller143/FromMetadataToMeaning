@@ -7,7 +7,7 @@
   "public.broker": [
     "corretores financeiros",
     "transações de corretagem",
-    "comissões de corretagem"
+    "comissões de corretores"
   ],
   "public.cash_transaction": [
     "transações financeiras",
@@ -17,17 +17,17 @@
   "public.charge": [
     "cobrança por tipo e nível",
     "valores de cobrança",
-    "classificação de cobrança"
+    "tier de cobrança"
   ],
   "public.commission_rate": [
     "estrutura de comissão",
     "tabela de faixas de quantidade",
-    "regra de taxa de câmbio"
+    "taxas de câmbio por tipo de transação"
   ],
   "public.company": [
     "cadastro de empresas",
     "classificação de setores industriais",
-    "status de atividade empresarial"
+    "status de empresas ativas"
   ],
   "public.company_competitor": [
     "mapeamento de concorrentes",
@@ -37,17 +37,17 @@
   "public.customer": [
     "cadastro de clientes",
     "dados demográficos de clientes",
-    "contatos de clientes"
+    "localização de clientes"
   ],
   "public.customer_account": [
     "contas de clientes",
-    "status tributário de contas",
-    "saldos de contas financeiras"
+    "saldos financeiros",
+    "classificação tributária"
   ],
   "public.customer_taxrate": [
-    "mapeamento de alíquotas tributárias",
-    "relação cliente-tributo",
-    "configuração fiscal"
+    "mapeamento de impostos por cliente",
+    "alíquotas tributárias aplicadas",
+    "relação cliente-tributo"
   ],
   "public.daily_market": [
     "cotações diárias de ações",
@@ -55,29 +55,29 @@
     "volume de negociação"
   ],
   "public.exchange": [
-    "bolsas de valores",
-    "horários de operação",
-    "simulação de mercado"
+    "bolsa de valores",
+    "horário de funcionamento",
+    "número de símbolos"
   ],
   "public.financial": [
-    "balanço financeiro trimestral",
-    "lucratividade por empresa",
-    "ativos e passivos contábeis"
+    "desempenho financeiro anual",
+    "lucratividade por trimestre",
+    "ativos e passivos empresariais"
   ],
   "public.holding": [
     "transações de ações",
-    "movimentação de portfólio",
-    "preços de ativos"
+    "detalhes de preço e volume",
+    "holding de ativos"
   ],
   "public.holding_history": [
-    "histórico de quantidades",
-    "movimentação de ativos",
-    "transações de holdings"
+    "histórico de transações",
+    "quantidade de ativos",
+    "movimentação de holdings"
   ],
   "public.holding_summary": [
-    "posição de ativos",
-    "quantidade de títulos",
-    "resumo de holdings"
+    "resumo de posições de ativos",
+    "quantidade de títulos por conta",
+    "movimentação de holdings"
   ],
   "public.industry": [
     "classificação de setores industriais",
@@ -86,43 +86,43 @@
   ],
   "public.last_trade": [
     "preço de ações",
-    "volume de ações",
-    "negociação de títulos"
+    "volume de negociação",
+    "cotação de abertura"
   ],
   "public.news_item": [
     "notícias",
-    "autoria de notícias",
-    "data de publicação"
+    "resumos de notícias",
+    "autores de notícias"
   ],
   "public.news_xref": [
     "relacionamento empresa-notícia",
-    "mapeamento de assuntos corporativos",
-    "referência cruzada de publicações"
+    "mapeamento de associação",
+    "referência cruzada"
   ],
   "public.sector": [
     "classificação de setores",
     "categorização de indústrias",
-    "tipos de segmento econômico"
+    "mapeamento de subsetores"
   ],
   "public.security": [
     "ações de empresas",
-    "dados de mercado acionário",
-    "dividendos e rendimentos"
+    "preferências de ações",
+    "dados de mercado acionário"
   ],
   "public.settlement": [
-    "liquidação de transações",
+    "liquidação financeira",
     "tipos de conta de caixa",
     "valores de pagamento"
   ],
   "public.taxrate": [
-    "taxas de imposto de renda",
-    "alíquotas fiscais regionais",
-    "regimes tributários por grupo"
+    "alíquotas de imposto de renda",
+    "taxas tributárias regionais",
+    "valores de imposto estadual"
   ],
   "public.trade": [
     "transações de ações",
     "custos de corretagem",
-    "impostos de transações"
+    "lucros de execução"
   ],
   "public.trade_history": [
     "histórico de transações",
@@ -135,9 +135,9 @@
     "transações de ativos"
   ],
   "public.trade_type": [
-    "tipos de operação de mercado",
-    "classificação de ordens de compra/venda",
-    "modos de execução de transações"
+    "tipos de operação de negociação",
+    "ordens de compra e venda",
+    "classificação de transações"
   ],
   "public.watch_item": [
     "associação de ativos",
@@ -146,7 +146,7 @@
   ],
   "public.watch_list": [
     "lista de clientes",
-    "cadastro de clientes",
-    "relacionamento cliente"
+    "cadastro de monitoramento",
+    "relacionamento cliente-sistema"
   ]
 }

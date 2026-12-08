@@ -5,14 +5,14 @@
     "identificação de usuário"
   ],
   "public.broker": [
-    "broker de transações",
-    "comissões de corretagem",
-    "número de negociações"
+    "broker de ativos",
+    "comissões de negociação",
+    "número de transações"
   ],
   "public.cash_transaction": [
     "transações financeiras",
-    "valores de mercado",
-    "histórico de negociações"
+    "negociações de ações",
+    "valores monetários"
   ],
   "public.charge": [
     "cobrança de tarifas",
@@ -35,9 +35,9 @@
     "indústria de empresas"
   ],
   "public.customer": [
-    "dados demográficos",
-    "informações de contato",
-    "classificação de clientes"
+    "cadastro de clientes",
+    "informações pessoais",
+    "dados de contato"
   ],
   "public.customer_account": [
     "contas de clientes",
@@ -75,7 +75,7 @@
     "quantidade depois"
   ],
   "public.holding_summary": [
-    "resumo de investimentos",
+    "resumo de holdings",
     "quantidade de ativos",
     "contas de clientes"
   ],
@@ -95,9 +95,9 @@
     "autores de notícias"
   ],
   "public.news_xref": [
-    "referência de notícias",
+    "relação de notícias",
     "associação de empresas",
-    "relacionamento de itens"
+    "referência de itens de notícias"
   ],
   "public.sector": [
     "setores econômicos",
@@ -106,8 +106,8 @@
   ],
   "public.security": [
     "análise de ações",
-    "dados financeiros",
-    "valores de mercado"
+    "dados de mercado financeiro",
+    "informações sobre dividendos"
   ],
   "public.settlement": [
     "transações financeiras",
@@ -122,12 +122,12 @@
   "public.trade": [
     "transações financeiras",
     "cálculo de comissões",
-    "análise de preços de ativos"
+    "análise de preços de ações"
   ],
   "public.trade_history": [
     "histórico de transações",
-    "análise temporal",
-    "identificação de status"
+    "identificação de transações",
+    "registro de timestamps"
   ],
   "public.trade_request": [
     "solicitações de negociação",
@@ -136,8 +136,8 @@
   ],
   "public.trade_type": [
     "tipos de negociação",
-    "transações de venda",
-    "transações de mercado"
+    "transações de mercado",
+    "classificação de ordens"
   ],
   "public.watch_item": [
     "itens de lista de vigilância",
@@ -145,8 +145,8 @@
     "monitoramento de ativos"
   ],
   "public.watch_list": [
-    "lista de clientes",
-    "monitoramento de clientes",
-    "relacionamento com clientes"
+    "lista de observação",
+    "relacionamento com cliente",
+    "gestão de watchlist"
   ]
 }

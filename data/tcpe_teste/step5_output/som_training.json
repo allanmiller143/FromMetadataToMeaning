@@ -1,0 +1,60 @@
+{
+  "dataset": "tcpe_teste",
+  "models": [
+    "OPENAI",
+    "DEEPSEEK",
+    "MISTRAL"
+  ],
+  "run": 1,
+  "sources": [
+    {
+      "model": "OPENAI",
+      "run": 1,
+      "file": "table_topics_OPENAI_1.json",
+      "sha256": "0d2f97344bd36497bb7a6efc1fec4e274a03f5d00ce6ab1f019b7e784b6f709c",
+      "tables_with_topics": 30,
+      "expected_tables": 30
+    },
+    {
+      "model": "DEEPSEEK",
+      "run": 1,
+      "file": "table_topics_DEEPSEEK_1.json",
+      "sha256": "733dbc354d6f87e409253679c34c32956b938695e42302c31bbb3a5ff87dfc87",
+      "tables_with_topics": 30,
+      "expected_tables": 30
+    },
+    {
+      "model": "MISTRAL",
+      "run": 1,
+      "file": "table_topics_MISTRAL_1.json",
+      "sha256": "e9c223d697e3a6c7f7fd5db160f42e510ff91516c6c20af8c58860985c966953",
+      "tables_with_topics": 30,
+      "expected_tables": 30
+    }
+  ],
+  "mode": "manual",
+  "params": {
+    "x": 10,
+    "y": 10,
+    "sigma": 2.0,
+    "learning_rate": 0.25,
+    "iterations": 10000
+  },
+  "search_grid": null,
+  "identity": {
+    "themes_sha256": "02ce6a28ea662cd3506f3c8ad32bd0f3a19264f2df390719669cd60909a1730f",
+    "embedding_model": "text-embedding-3-large",
+    "embeddings_sha256": "3b63f8d771768e9470f4f30556ecc896474c48ce88825a28c48656072324bffe",
+    "seed": 42,
+    "topology": "hexagonal",
+    "criterion": "QE + TE"
+  },
+  "metrics": {
+    "qe": 0.5452029004027928,
+    "te": 0.026548672566371723,
+    "score": 0.5717515729691646
+  },
+  "distinct_themes": 226,
+  "occupied_neurons": 74,
+  "total_neurons": 100
+}

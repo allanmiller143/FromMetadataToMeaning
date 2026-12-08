@@ -1,13 +1,13 @@
 {
   "public.account_permission": [
     "permissões de conta",
-    "acesso a sistema",
+    "controle de acesso",
     "autorização de usuário"
   ],
   "public.broker": [
     "comissões de corretores",
     "ativos de corretores",
-    "transações de corretores"
+    "identificação de corretores"
   ],
   "public.cash_transaction": [
     "transações financeiras",
@@ -21,18 +21,18 @@
   ],
   "public.commission_rate": [
     "estrutura de comissão",
-    "tabela de faixas de quantidade",
-    "regra de taxa de câmbio"
+    "tabela de faixas",
+    "regra de taxa"
   ],
   "public.company": [
     "cadastro de empresas",
-    "classificação setorial",
-    "dados de fundação"
+    "classificação setorial de empresas",
+    "dados de fundação de empresas"
   ],
   "public.company_competitor": [
     "mapeamento de concorrentes",
     "relação entre empresas",
-    "classificação por setor"
+    "classificação por indústria"
   ],
   "public.customer": [
     "cadastro de clientes",
@@ -47,7 +47,7 @@
   "public.customer_taxrate": [
     "mapeamento de alíquotas tributárias",
     "relação cliente-tributo",
-    "configuração fiscal"
+    "configuração fiscal de clientes"
   ],
   "public.daily_market": [
     "cotações diárias de ações",
@@ -56,28 +56,28 @@
   ],
   "public.exchange": [
     "bolsas de valores",
-    "horários de operação",
-    "simulação de mercado"
+    "horários de mercado",
+    "simulação de negociações"
   ],
   "public.financial": [
-    "desempenho financeiro trimestral",
-    "lucratividade por empresa",
-    "ativos e passivos contábeis"
+    "desempenho financeiro anual",
+    "lucratividade por trimestre",
+    "ativos e passivos empresariais"
   ],
   "public.holding": [
     "transações de ações",
-    "movimentação de portfólio",
-    "preços de ativos"
+    "detalhes de preço e volume",
+    "holding de ativos"
   ],
   "public.holding_history": [
-    "histórico de quantidades",
-    "movimentação de ativos",
-    "transações de holdings"
+    "histórico de transações",
+    "quantidade de ativos",
+    "movimentação de holdings"
   ],
   "public.holding_summary": [
-    "resumo de posições de ativos",
-    "quantidade de títulos por conta",
-    "movimentação de holdings"
+    "posição de ativos",
+    "quantidade de títulos",
+    "resumo de holdings"
   ],
   "public.industry": [
     "classificação de setores industriais",
@@ -91,38 +91,38 @@
   ],
   "public.news_item": [
     "notícias",
-    "autoria de notícias",
-    "data de publicação"
+    "resumos de notícias",
+    "autores de notícias"
   ],
   "public.news_xref": [
-    "relacionamento empresa-notícia",
+    "relacionamento entre empresas e notícias",
     "mapeamento de referências cruzadas",
-    "associação de conteúdo"
+    "ligação de entidades"
   ],
   "public.sector": [
     "classificação de setores",
     "categorização de indústrias",
-    "mapeamento de segmentos"
+    "mapeamento de subsetores"
   ],
   "public.security": [
     "ações de empresas",
     "preferências de ações",
-    "dados de mercado financeiro"
+    "dados de mercado acionário"
   ],
   "public.settlement": [
-    "liquidação de transações",
-    "tipos de conta de caixa",
-    "valores de pagamento"
+    "liquidação financeira",
+    "tipos de conta de liquidação",
+    "valores de liquidação por data"
   ],
   "public.taxrate": [
-    "alíquotas de imposto",
-    "taxas de renda",
-    "impostos regionais"
+    "taxas de imposto de renda",
+    "alíquotas fiscais regionais",
+    "classificação de faixas tributárias"
   ],
   "public.trade": [
     "transações de ações",
-    "custos de negociação",
-    "lucro de corretagem"
+    "custos de corretagem",
+    "lucros de execução"
   ],
   "public.trade_history": [
     "histórico de transações",
@@ -131,13 +131,13 @@
   ],
   "public.trade_request": [
     "solicitações de negociação",
-    "pedidos de compra/venda",
+    "ordens de compra/venda",
     "transações de ativos"
   ],
   "public.trade_type": [
-    "tipos de operação de mercado",
-    "classificação de ordens de compra/venda",
-    "modos de execução de transações"
+    "tipos de operação de negociação",
+    "classificação de ordens de compra e venda",
+    "modalidades de transação financeira"
   ],
   "public.watch_item": [
     "associação de ativos",

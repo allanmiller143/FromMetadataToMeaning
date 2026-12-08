@@ -1,63 +1,47 @@
 import os
+import sys
+import tempfile
+import shutil
 import json
 import random
 import unicodedata
 from pathlib import Path
 from collections import defaultdict, Counter
 from itertools import product
-from networkx import radius
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from textwrap import shorten, wrap
-import plotly.graph_objects as go
-from dotenv import load_dotenv, dotenv_values
+from dotenv import load_dotenv
 from openai import OpenAI
 from minisom import MiniSom
 from sklearn.metrics.pairwise import cosine_similarity
 from matplotlib.patches import RegularPolygon
 from matplotlib.collections import PatchCollection
 from matplotlib import cm
-from regioes import auto_watershed_regions, describe_regions, plot_regions, export_regions_csv
-from regioes_hier import auto_hier_regions, compare_regions, plot_comparison
-from map import build_interactive_map_v3
-from regioes_nomes import name_regions_combined, write_region_report, plot_regions_named
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+from app.step5.som_storage import (
+    MODELS, SEED, EMBEDDING_MODEL, DEFAULT_GRID, resolve_dataset, read_json,
+    validate_selection, validate_grid, validate_params, embedding_identity,
+    array_digest, file_digest, digest, save_embedding_cache,
+    save_json, save_npz, atomic_write,
+)
+from app.step5.map import build_interactive_map_v3
 
 # ======================================================
 # GLOBAL CONFIG
 # ======================================================
-SEED = 42
 random.seed(SEED)
 np.random.seed(SEED)
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-# Base selecionada pelo Streamlit ou pelo .env
-DATASET = (
-    os.getenv("ESQUEMAPA_DATASET")
-    or dotenv_values(ROOT_DIR / ".env").get("ESQUEMAPA_DATASET")
-)
-
-if not DATASET:
-    raise ValueError(
-        "Nenhuma base selecionada. "
-        "Utilize o Streamlit ou configure ESQUEMAPA_DATASET no .env."
-    )
-
-if DATASET in {".", ".."} or not all(
-    c.isalnum() or c in "-_" for c in DATASET
-):
-    raise ValueError("Nome de dataset inválido.")
-
-DATA_DIR = ROOT_DIR / "data" / DATASET
-INPUT_DIR = DATA_DIR / "step3_output"
-OUTPUT_DIR = DATA_DIR / "step5_output"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-MODELS = ["OPENAI", "DEEPSEEK", "MISTRAL", 'GEMINI']
-EMBEDDING_MODEL = "text-embedding-3-large"
+DATA_DIR = None
+INPUT_DIR = None
+OUTPUT_DIR = None
+EMB_CACHE = None
+BEST_PARAMS_FILE = None
 BATCH_SIZE = 100
-EMB_CACHE = OUTPUT_DIR / "theme_embeddings.npy"
-BEST_PARAMS_FILE = OUTPUT_DIR / "som_best_params.json"
 
 # ======================================================
 # UTILS
@@ -88,16 +72,13 @@ def _short(s, width=48):
 # ======================================================
 # LOAD DATA
 # ======================================================
-def load_all_topics():
+def load_all_topics(models, run):
     themes = set()
     occurrences = Counter()
     tables_by_theme = defaultdict(set)
 
-    for model in MODELS:
-        path = INPUT_DIR / f"table_topics_{model}_1.json"
-        if not path.exists():
-            print(f"Aviso: Arquivo não encontrado: {path}")
-            continue
+    for model in models:
+        path = INPUT_DIR / f"table_topics_{model}_{run}.json"
 
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -118,22 +99,55 @@ def load_all_topics():
 # ======================================================
 # EMBEDDINGS
 # ======================================================
-def get_embeddings(texts, api_key):
-    if EMB_CACHE.exists():
-        print(f"Carregando embeddings do cache: {EMB_CACHE}")
-        return np.load(EMB_CACHE)
+def get_embeddings(texts, api_key=None, regenerate=False):
+    identity = embedding_identity(texts)
+    if EMB_CACHE.exists() and not regenerate:
+        try:
+            cached = np.load(EMB_CACHE, allow_pickle=False)
+        except (OSError, ValueError, EOFError) as exc:
+            raise ValueError(
+                "Não foi possível ler o cache de embeddings. O arquivo foi preservado. "
+                "Use a opção de regeneração somente se desejar."
+            ) from exc
+        if (cached.ndim != 2 or cached.shape[0] != len(texts)
+                or cached.shape[1] == 0 or not np.issubdtype(cached.dtype, np.number)
+                or not np.isfinite(cached).all()):
+            raise ValueError(
+                f"Cache incompatível: shape={cached.shape}, "
+                f"temas atuais={len(texts)}. O arquivo foi preservado. "
+                "Use a opção de regeneração somente se desejar."
+            )
+        # Manifesto informativo: nunca invalida um cache utilizável.
+        try:
+            meta = read_json(EMB_CACHE.with_suffix(".meta.json"))
+            if meta.get("identity") != identity:
+                print("Aviso: temas/modelo do manifesto diferem dos atuais. "
+                      "Reutilizando o cache por opção do usuário.", flush=True)
+        except (OSError, ValueError, TypeError, AttributeError):
+            print("Cache sem manifesto verificável; reutilizando o arquivo existente.", flush=True)
+        print(f"Reutilizando embeddings existentes: {EMB_CACHE}", flush=True)
+        return cached
 
-    print(f"Gerando embeddings para {len(texts)} temas...")
-    client = OpenAI(api_key=api_key)
+    if regenerate:
+        print("Regeneração de embeddings solicitada pelo usuário.", flush=True)
+    print(f"Gerando embeddings para {len(texts)} temas...", flush=True)
+    client = OpenAI(api_key=api_key or load_env_vars())
     embeddings = []
 
     for i in range(0, len(texts), BATCH_SIZE):
         batch = texts[i:i + BATCH_SIZE]
         resp = client.embeddings.create(model=EMBEDDING_MODEL, input=batch)
-        embeddings.extend([d.embedding for d in resp.data])
+        # Índice explícito evita desalinhamento, mantendo a ordem original.
+        ordered = sorted(resp.data, key=lambda d: d.index)
+        if [d.index for d in ordered] != list(range(len(batch))):
+            raise ValueError("Resposta de embeddings com índices incompatíveis.")
+        embeddings.extend([d.embedding for d in ordered])
+        print(f"Embeddings: {len(embeddings)}/{len(texts)}", flush=True)
 
     embeddings = np.asarray(embeddings, dtype=np.float32)
-    np.save(EMB_CACHE, embeddings)
+    if embeddings.ndim != 2 or len(embeddings) != len(texts) or not np.isfinite(embeddings).all():
+        raise ValueError("Embeddings inválidos.")
+    save_embedding_cache(EMB_CACHE, identity, embeddings)
     return embeddings
 
 # ======================================================
@@ -148,26 +162,9 @@ def topographic_error(som, data):
 # ======================================================
 # GRID SEARCH
 # ======================================================
-def grid_search_som(data):
-    print("Iniciando Grid Search para otimização do SOM...")
-
-    # N = len(data)
-
-    # grid = {
-    #     "x": [5,6,7,8,9,10],
-    #     "y": [5,6,7,8,9,10],
-    #     "sigma": [1.0, 2.0, 3.0],
-    #     "learning_rate": [0.5, 0.25, 0.1, 0.05],
-    #     "iterations": [2000, 5000,10000]
-    # }
-    grid = {
-        "x": [10],
-        "y": [10],
-        "sigma": [2.0],
-        "learning_rate": [0.25],
-        "iterations": [10000]
-    }
-
+def grid_search_som(data, grid, identity):
+    print("Iniciando Grid Search para otimização do SOM...", flush=True)
+    grid = validate_grid(grid)
     best = None
     results = []
     total_comb = int(np.prod([len(v) for v in grid.values()]))
@@ -195,16 +192,23 @@ def grid_search_som(data):
         entry = {**params, "qe": qe, "te": te, "score": score}
         results.append(entry)
 
-        if best is None or score < best["score"]:
+        if np.isfinite(score) and (best is None or score < best["score"]):
             best = entry
 
         if curr % 10 == 0 or curr == total_comb:
-            print(f"\rProgresso: {curr}/{total_comb} combinações testadas.", end="")
+            print(f"Progresso: {curr}/{total_comb} combinações testadas.", flush=True)
 
-    with open(BEST_PARAMS_FILE, "w", encoding="utf-8") as f:
-        json.dump(best, f, indent=2, ensure_ascii=False)
-
-    print(f"Melhores parâmetros salvos em: {BEST_PARAMS_FILE}")
+    if best is None or not np.isfinite(best["score"]):
+        raise ValueError("Nenhuma combinação gerou métricas finitas.")
+    # Mantém o formato legado de som_best_params.json.
+    search_record = {"identity": identity, "grid": grid, "best": best,
+                     "total_combinations": total_comb, "criterion": "QE + TE"}
+    csv_text = pd.DataFrame(results).to_csv(index=False)
+    atomic_write(BEST_PARAMS_FILE.parent / "som_grid_search.csv",
+                 lambda f: f.write(csv_text.encode("utf-8-sig")))
+    save_json(BEST_PARAMS_FILE, best)
+    save_json(BEST_PARAMS_FILE.parent / "som_grid_search.json", search_record)
+    print(f"Melhores parâmetros salvos em: {BEST_PARAMS_FILE}", flush=True)
     return best
 
 # ======================================================
@@ -558,26 +562,33 @@ def load_metadata_json(path):
 # ======================================================
 # MAIN
 # ======================================================
-def main():
-    print("\n=== SOM PIPELINE - COLMEIA HEXAGONAL COM ANOTAÇÕES ===\n")
-
-    api_key = load_env_vars()
-
-    try:
-        themes, occurrences, tables_by_theme = load_all_topics()
-        print(f"Quantidade de temas: {len(themes)}")
-    except Exception as e:
-        print(f"Erro ao carregar dados: {e}")
-        return
-
-    embeddings = get_embeddings(themes, api_key)
-
-    if BEST_PARAMS_FILE.exists():
-        print(f"Usando parâmetros otimizados existentes: {BEST_PARAMS_FILE}")
-        with open(BEST_PARAMS_FILE, "r", encoding="utf-8") as f:
-            best = json.load(f)
+def train_and_export(models, run, mode, config, sources, metadata_hash):
+    global OUTPUT_DIR
+    themes, occurrences, tables_by_theme = load_all_topics(models, run)
+    print(f"Quantidade de temas distintos: {len(themes)}", flush=True)
+    if len(themes) < 2:
+        raise ValueError("São necessários pelo menos dois temas distintos.")
+    embeddings = get_embeddings(themes, regenerate=config.get("regenerate_embeddings", False))
+    identity = {
+        "themes_sha256": digest(themes), "embedding_model": EMBEDDING_MODEL,
+        "embeddings_sha256": array_digest(embeddings), "seed": SEED,
+        "topology": "hexagonal", "criterion": "QE + TE",
+    }
+    search_grid = None
+    if mode == "search":
+        search_grid = validate_grid(config["grid"])
+        best = grid_search_som(embeddings, search_grid, identity)
+    elif mode == "best":
+        record = read_json(BEST_PARAMS_FILE.parent / "som_grid_search.json")
+        if record["identity"] != identity or record["best"] != read_json(BEST_PARAMS_FILE):
+            raise ValueError("A busca salva não corresponde aos temas/embeddings atuais. Execute nova busca.")
+        best = record["best"]
+        search_grid = record["grid"]
+    elif mode == "manual":
+        best = validate_params(config["params"])
     else:
-        best = grid_search_som(embeddings)
+        raise ValueError("Modo de execução inválido.")
+    best = validate_params(best)
 
     print(f"Treinando modelo final com grade {best['x']}x{best['y']}...")
     som = MiniSom(
@@ -642,29 +653,6 @@ def main():
 
     winners = [som.winner(e) for e in embeddings]
 
-    # REGIÕES: watershed x clustering hierárquico
-    labels_ws, k_ws = auto_watershed_regions(umatrix, embeddings, winners, k_min=8, k_max=50)
-    labels_h, k_h = auto_hier_regions(weights, embeddings, winners, k_min=8, k_max=50)
-
-    compare_regions(labels_ws, labels_h, embeddings, winners, names=("watershed", "hierarquico"))
-    plot_comparison(labels_ws, labels_h, OUTPUT_DIR / "comparacao_regioes.png", ("Watershed", "Hierárquico"))
-
-    # nomes (palavras-chave) e relatório das regiões do hierárquico
-    names = name_regions_combined(labels_h, weights, themes, winners, macrothemes)
-    write_region_report(labels_h, names, themes, winners, occurrences, macrothemes, qe_by_theme,
-                        OUTPUT_DIR / "regioes_hier_relatorio.md",
-                        OUTPUT_DIR / "regioes_hier_resumo.csv")
-    plot_regions_named(labels_h, names, OUTPUT_DIR / "regioes_hier_nomes.png")
-
-    for nome, lab in (("ws", labels_ws), ("hier", labels_h)):
-        print(f"\n##### Regiões: {nome} #####")
-        describe_regions(lab, clusters)
-        plot_regions(lab, umatrix, OUTPUT_DIR / f"regioes_{nome}.png")
-        export_regions_csv(
-            lab, themes, winners, occurrences, macrothemes, qe_by_theme,
-            OUTPUT_DIR / f"regioes_temas_{nome}.csv", tables_by_theme
-        )
-
     # 1) Figura COLMEIA para o artigo com TOP 10 macrotemas anotados
     plot_umatrix_hex_static(
         umatrix, 
@@ -717,9 +705,70 @@ def main():
         som, themes, embeddings, macrothemes, occurrences, tables_by_theme,
         OUTPUT_DIR / "mapa_interativo_refinado.html",
         umatrix,
-        metadata_dict=metadata_dict,
-        regions={"labels": labels_h, "names": names, "title": "Regiões (hierárquico)"}
+        metadata_dict=metadata_dict
     )
 
+    # Salva a grade REAL treinada e toda a informação usada pelo Step 6.
+    arrays = {
+        "weights": np.asarray(weights),
+        "embeddings": np.asarray(embeddings),
+        "winners": np.asarray(winners, dtype=np.int64),
+        "umatrix": np.asarray(umatrix),
+    }
+    qe = float(quantization_error(som, embeddings))
+    te = float(topographic_error(som, embeddings))
+    if not np.isfinite([qe, te]).all():
+        raise ValueError("Métricas finais não finitas.")
+    metrics = {"qe": qe, "te": te, "score": qe + te}
+    # Detecta alterações nos insumos durante o processamento.
+    if validate_selection(DATA_DIR, models, run) != sources or file_digest(metadata_path) != metadata_hash:
+        raise ValueError("Os arquivos de entrada mudaram durante o treinamento.")
+    manifest = {
+        "version": 1, "dataset": DATA_DIR.name, "models": list(models), "run": run,
+        "sources": sources, "metadata_sha256": metadata_hash,
+        "mode": mode, "params": best, "search_grid": search_grid,
+        "identity": identity, "metrics": metrics, "themes": themes,
+        "occurrences": dict(occurrences),
+        "tables_by_theme": {k: sorted(v) for k, v in tables_by_theme.items()},
+        "macrothemes": macrothemes, "qe_by_theme": qe_by_theme,
+        "array_hashes": {k: array_digest(v) for k, v in arrays.items()},
+    }
+    save_json(OUTPUT_DIR / "som_training.json", {
+        k: manifest[k] for k in ("dataset", "models", "run", "sources", "mode", "params", "search_grid", "identity", "metrics")
+    } | {"distinct_themes": len(themes), "occupied_neurons": len(clusters),
+         "total_neurons": int(best["x"] * best["y"])})
+    save_npz(OUTPUT_DIR / "som_state.npz", manifest=np.array(json.dumps(manifest, ensure_ascii=False)), **arrays)
+
+
+def main():
+    global DATA_DIR, INPUT_DIR, OUTPUT_DIR, EMB_CACHE, BEST_PARAMS_FILE
+    DATA_DIR = resolve_dataset()
+    INPUT_DIR = DATA_DIR / "step3_output"
+    final_dir = DATA_DIR / "step5_output"
+    final_dir.mkdir(parents=True, exist_ok=True)
+    EMB_CACHE = final_dir / "theme_embeddings.npy"
+    BEST_PARAMS_FILE = final_dir / "som_best_params.json"
+    config = json.loads(os.getenv("ESQUEMAPA_SOM_CONFIG", "{}"))
+    models = config.get("models", list(MODELS))
+    run = config.get("run", 1)
+    mode = config.get("mode", "manual")
+    if not config:
+        from app.step5.som_storage import DEFAULT_PARAMS
+        config = {"params": DEFAULT_PARAMS}
+    sources = validate_selection(DATA_DIR, models, run)
+    metadata_hash = file_digest(DATA_DIR / "step2_output" / "metadata.json")
+    # Exportações só são publicadas depois de treinamento e geração bem-sucedidos.
+    with tempfile.TemporaryDirectory(prefix=".som_stage_", dir=final_dir) as stage:
+        OUTPUT_DIR = Path(stage)
+        train_and_export(models, run, mode, config, sources, metadata_hash)
+        # Estado por último: o Step 6 só usa a grade persistida.
+        for path in sorted(OUTPUT_DIR.iterdir(), key=lambda p: p.name == "som_state.npz"):
+            if path.is_file():
+                atomic_write(final_dir / path.name, lambda f, p=path: f.write(p.read_bytes()))
+    OUTPUT_DIR = final_dir
+    print("SOM concluído. Grade, parâmetros e atribuições salvos.", flush=True)
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

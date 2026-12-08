@@ -391,6 +391,10 @@ else:
     ]
 
 steps.insert(0, "0. Configurações")
+
+if "6. Regiões (opcional)" not in steps:
+    steps.append("6. Regiões (opcional)")
+
 step = st.sidebar.radio("Selecione o Step:", steps)
 
 # =========================================================
@@ -1041,61 +1045,26 @@ elif step == "4. Consistência":
 # =========================================================
 # STEP 5
 # =========================================================
-
 elif step in ["SOM", "5. SOM"]:
-    st.header("Step 5: Mapa Auto-Organizável (SOM)")
-    st.write("Geração de clusters temáticos e visualização espacial.")
 
-    output_dir = DATA_DIR / "step5_output"
+    from app.step5.som_controls import render_som
 
-    if "som_ready" not in st.session_state:
-        st.session_state.som_ready = False
+    render_som(
+        DATA_DIR,
+        APP_DIR,
+        run_script
+    )
 
-    if st.button("Gerar Mapa SOM"):
-        script = APP_DIR / "step5" / "SOM.py"
 
-        with st.spinner("Gerando mapa SOM..."):
-            ok = run_script(script, live_output=True)
+# =========================================================
+# STEP 6 - OPCIONAL
+# =========================================================
+elif step == "6. Regiões (opcional)":
 
-        if ok:
-            st.session_state.som_ready = True
-            st.success("Mapa gerado com sucesso!")
-        else:
-            st.error("Erro ao gerar o mapa.")
+    from app.step5.som_controls import render_regions
 
-    if st.session_state.som_ready or output_dir.exists():
-        st.subheader("Visualizações")
-
-        tab1, tab2, tab3 = st.tabs(
-            ["Mapa Interativo", "Macrotemas", "U-Matrix"]
-        )
-
-        with tab1:
-            html_file = output_dir / "mapa_interativo_refinado.html"
-            if html_file.exists():
-                try:
-                    with open(html_file, "r", encoding="utf-8") as f:
-                        st.components.v1.html(
-                            f.read(),
-                            height=800,
-                            scrolling=True
-                        )
-                except Exception as e:
-                    st.warning(f"Falha ao abrir HTML do mapa: {e}")
-            else:
-                st.info("Mapa interativo ainda não disponível.")
-
-        with tab2:
-            img2 = output_dir / "fig_top_macrothemes.png"
-            if img2.exists():
-                st.image(str(img2))
-            else:
-                st.info("Macrotemas ainda não gerados.")
-
-        with tab3:
-            img1 = output_dir / "fig_umatrix_hex_colmeia.png"
-            if img1.exists():
-                st.image(str(img1))
-            else:
-                st.info("U-Matrix ainda não gerada.")
-                              
+    render_regions(
+        DATA_DIR,
+        APP_DIR,
+        run_script
+    )

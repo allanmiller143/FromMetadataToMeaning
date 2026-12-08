@@ -1,0 +1,21 @@
+{
+  "som_state_sha256": "76209d3e7d1fa10c542b88db3ab6bde065a7abff0c82578a6dcb85d43a558d96",
+  "dataset": "teixeira",
+  "params": {
+    "x": 18,
+    "y": 16,
+    "sigma": 2.5,
+    "learning_rate": 0.1,
+    "iterations": 2000
+  },
+  "run": 1,
+  "models": [
+    "OPENAI",
+    "DEEPSEEK",
+    "MISTRAL"
+  ],
+  "k_min": 8,
+  "k_max": 50,
+  "k_watershed": 9,
+  "k_hierarchical": 32
+}

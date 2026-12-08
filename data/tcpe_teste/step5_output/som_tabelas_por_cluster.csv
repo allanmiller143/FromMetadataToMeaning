@@ -1,0 +1,75 @@
+﻿Macrotema,Qtd Temas,Frequência Total,Qtd Tabelas Únicas,Tabelas
+relacionamento com cliente,8,12,6,public.account_permission; public.customer; public.customer_account; public.holding_summary; public.trade; public.watch_list
+taxas de imposto,9,11,3,public.customer_account; public.customer_taxrate; public.taxrate
+classificacao de setores industriais,6,11,4,public.company; public.company_competitor; public.industry; public.sector
+tipos de negociacao,6,10,5,public.cash_transaction; public.commission_rate; public.last_trade; public.trade_request; public.trade_type
+autoria de noticias,6,9,2,public.news_item; public.news_xref
+autorizacao de usuario,7,9,2,public.account_permission; public.trade_history
+numero de transacoes,6,8,6,public.broker; public.charge; public.commission_rate; public.holding_history; public.trade_history; public.trade_type
+volume de negociacao,5,8,4,public.broker; public.daily_market; public.holding; public.last_trade
+segmentos industriais,5,8,3,public.company_competitor; public.industry; public.sector
+mercados financeiros,7,7,5,public.company_competitor; public.daily_market; public.exchange; public.security; public.trade_type
+custos de transacao,2,7,4,public.cash_transaction; public.holding; public.settlement; public.trade
+precos de acoes,6,6,5,public.cash_transaction; public.daily_market; public.last_trade; public.security; public.trade
+associacao de empresas,6,6,4,public.customer_account; public.customer_taxrate; public.news_xref; public.watch_item
+quantidade de ativos,4,6,5,public.financial; public.holding; public.holding_history; public.holding_summary; public.watch_item
+monitoramento de listas,6,6,2,public.watch_item; public.watch_list
+valores de cobranca,5,6,1,public.charge
+comissoes de corretores,6,6,3,public.broker; public.trade; public.trade_request
+negociacao de acoes,5,6,5,public.cash_transaction; public.exchange; public.last_trade; public.trade; public.trade_history
+transacoes de ativos,3,5,5,public.broker; public.holding; public.holding_history; public.holding_summary; public.trade_request
+dados de mercado financeiro,5,5,2,public.exchange; public.security
+relacao de noticias,5,5,2,public.news_item; public.news_xref
+faixas de quantidade,5,5,2,public.commission_rate; public.holding_history
+lista de clientes,3,4,3,public.customer; public.customer_taxrate; public.watch_list
+taxas de comissao,3,4,2,public.commission_rate; public.trade
+resumo de posicoes,4,4,3,public.holding; public.holding_history; public.holding_summary
+industria de empresas,4,4,2,public.company; public.company_competitor
+desempenho financeiro anual,3,3,1,public.financial
+associacao watch list e ativo,3,3,2,public.company; public.watch_item
+liquidacao financeira de operacoes,3,3,2,public.settlement; public.trade_request
+cadastro de empresas,2,3,2,public.broker; public.company
+dados demograficos,3,3,1,public.customer
+tipos de conta de liquidacao,3,3,1,public.settlement
+perfil de lideranca corporativa,3,3,2,public.company; public.financial
+referencia cruzada,3,3,3,public.exchange; public.news_xref; public.trade_history
+informacoes de contato,3,3,3,public.customer; public.customer_account; public.exchange
+relacao cliente-tributo,3,3,1,public.customer_taxrate
+transacoes de acoes,2,3,3,public.cash_transaction; public.holding; public.trade
+tipos de ordem,2,3,2,public.trade_request; public.trade_type
+valores de pagamento,3,3,2,public.last_trade; public.settlement
+mapeamento de concorrentes,2,2,2,public.company_competitor; public.daily_market
+categorias de mercado,2,2,1,public.sector
+segmentacao por tier,2,2,2,public.customer; public.trade_type
+competicao empresarial,2,2,1,public.company_competitor
+operacoes de compra e venda,2,2,2,public.cash_transaction; public.trade_type
+cotacao de abertura,2,2,2,public.daily_market; public.last_trade
+preferencias de acoes,2,2,2,public.daily_market; public.security
+historico de precos,2,2,2,public.holding; public.last_trade
+fluxo de caixa por data,2,2,2,public.customer_account; public.settlement
+historico de holdings,2,2,2,public.holding_history; public.security
+lucro por acao,2,2,2,public.financial; public.security
+itens de lista de vigilancia,2,2,1,public.watch_item
+lucratividade por trimestre,2,2,2,public.financial; public.trade
+resumo de posicoes de ativos,2,2,2,public.holding_summary; public.watch_item
+relatorios trimestrais,2,2,2,public.account_permission; public.financial
+saldos de contas,2,2,1,public.customer_account
+tarifas por tipo de transacao,2,2,2,public.charge; public.commission_rate
+transacoes de mercado,2,2,2,public.last_trade; public.trade_type
+acoes,1,1,1,public.exchange
+acoes de empresas,1,1,1,public.security
+analise temporal,1,1,1,public.trade_history
+associacao empresa noticia,1,1,1,public.news_xref
+balanco patrimonial,1,1,1,public.financial
+cadastro de taxas,1,1,1,public.customer_taxrate
+carteira por cliente,1,1,1,public.holding_summary
+categorizacao de negocios,1,1,1,public.industry
+corretores financeiros,1,1,1,public.broker
+cronologia de operacoes,1,1,1,public.trade_history
+empresa,1,1,1,public.company
+faixas de cobranca,1,1,1,public.charge
+movimentacao de negocios,1,1,1,public.holding_history
+perfis socioeconomicos tributarios,1,1,1,public.taxrate
+precos de ativos,1,1,1,public.holding
+quantidade de titulos por conta,1,1,1,public.holding_summary
+transacoes de corretagem,1,1,1,public.broker
