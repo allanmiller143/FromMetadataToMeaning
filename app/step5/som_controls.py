@@ -4,6 +4,7 @@ import math
 
 import pandas as pd
 import streamlit as st
+from app.ui_helpers import page_table
 
 from .som_storage import (
     MODELS, DEFAULT_GRID, DEFAULT_PARAMS, PARAM_KEYS,
@@ -31,7 +32,7 @@ def _map(path):
 
 def _csv(path, height=300):
     if path.is_file():
-        st.dataframe(pd.read_csv(path), hide_index=True, use_container_width=True, height=height)
+        page_table(pd.read_csv(path), key=f"som_csv_{path}")
         st.download_button("Baixar CSV", path.read_bytes(), path.name, "text/csv", key=f"download_{path}")
     else:
         st.caption("Resultados ainda não disponíveis.")
@@ -110,7 +111,7 @@ def render_som(data_dir, app_dir, run_script):
                 if not search:
                     errors.append("Nenhuma busca com manifesto disponível. Execute a busca ou use parâmetros manuais.")
                 else:
-                    st.dataframe([search["best"]], hide_index=True, use_container_width=True)
+                    st.table(pd.DataFrame([search["best"]]))
                     st.caption("A correspondência dos embeddings será verificada antes do treinamento.")
         except (ValueError, KeyError, TypeError) as e:
             errors.append(str(e))
@@ -204,7 +205,7 @@ def render_som(data_dir, app_dir, run_script):
     if (out / "som_training.json").is_file() or (out / "som_grid_search.csv").is_file():
         with st.expander("Detalhes do treinamento", expanded=False):
             if (out / "som_training.json").is_file():
-                st.json(read_json(out / "som_training.json"))
+                st.json(read_json(out / "som_training.json"), expanded=False)
                 st.download_button("Baixar configuração treinada", (out / "som_training.json").read_bytes(),
                                    "som_training.json", "application/json", key=key+"_dl_config")
             if (out / "som_grid_search.csv").is_file():
@@ -262,8 +263,7 @@ def render_regions(data_dir, app_dir, run_script):
         with st.expander("Relatório detalhado"):
             report = out / "regioes_hier_relatorio.md"
             if report.is_file():
-                with st.container(height=300):
-                    st.markdown(report.read_text(encoding="utf-8"))
+                st.markdown(report.read_text(encoding="utf-8"))
                 st.download_button("Baixar relatório", report.read_bytes(), report.name, "text/markdown")
         with st.expander("Temas por região"):
             method = st.radio("Método", ["hier", "ws"], format_func=lambda m: {"hier": "Hierárquico", "ws": "Watershed"}[m], horizontal=True, key=key+"_method")

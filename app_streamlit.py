@@ -4,6 +4,7 @@ import queue
 import subprocess
 from pathlib import Path
 from threading import Thread
+from collections import deque
 import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
@@ -21,6 +22,9 @@ APP_DIR = ROOT_DIR / "app"
 
 
 load_dotenv(ROOT_DIR / ".env")
+
+from app.step3.config.settings import MODEL_CONFIGS
+from app.ui_helpers import PipelineProgress, page_table, show_log
 
 
 
@@ -58,237 +62,165 @@ def run_script(
     progress_bar=None,
     status_container=None,
     extra_env=None,
+    log_sink=None,
 ):
-    """
-    Executa um script externo com barra de progresso opcional.
-    A barra só é usada se `progress_bar` e `status_container` forem passados.
-    """
-    if not Path(script_path).exists():
+    """Uma área de status por execução; detalhes limitados e recolhidos."""
+    if not Path(script_path).is_file():
         st.error(f"Script não encontrado: {script_path}")
         return False
 
-    python_exe = sys.executable or "python"
-    cmd = [python_exe, "-u", str(script_path)]
-
+    cmd = [sys.executable or "python", "-u", str(script_path)]
     if args:
-        cmd.extend([str(a) for a in args])
+        cmd.extend(str(a) for a in args)
 
-    # Configurações transmitidas ao script
     script_env = os.environ.copy()
-
-    script_env["ESQUEMAPA_DATASET"] = selected_dataset
-
+    script_env.update(st.session_state.get("api_credentials", {}))
     if extra_env:
         script_env.update(extra_env)
-
-    # Garante que os subprocessos encontrem os módulos do projeto
-    existing_pythonpath = script_env.get("PYTHONPATH")
-
+    script_env["ESQUEMAPA_DATASET"] = selected_dataset
+    script_env["PYTHONIOENCODING"] = "utf-8"
+    script_env["PYTHONUNBUFFERED"] = "1"
     script_env["PYTHONPATH"] = os.pathsep.join(
-        path for path in [
-            str(ROOT_DIR),
-            existing_pythonpath
-        ]
-        if path
+        p for p in [str(ROOT_DIR), script_env.get("PYTHONPATH")] if p
     )
+    secrets = sorted({
+        v for k, v in script_env.items()
+        if v and (k.endswith("_API_KEY") or k in ("PG_PASS", "MYSQL_PASS"))
+    }, key=len, reverse=True)
 
-    # Saída em blocos de código
-    output_container = st.empty()
-    error_container = st.empty()
+    def redact(line):
+        for secret in secrets:
+            line = line.replace(secret, "***")
+        return line
 
+    slot = status_container if status_container is not None else st.empty()
+    with slot.container():
+        phase_slot = st.empty()
+        count_slot = st.empty()
+        bar_slot = st.empty()
+        detail_slot = st.empty()
+        timer_slot = st.empty()
+    bar = progress_bar
+    progress = PipelineProgress(Path(script_path).name)
+    stdout_tail = deque(maxlen=200)
+    stderr_tail = deque(maxlen=100)
     stdout_queue = queue.Queue()
     stderr_queue = queue.Queue()
-    full_stdout = []
-    full_stderr = []
-
-    total_items = 0
-    current_item = 0
-
-    ui_alive = True
+    last_flush = 0.0
     process = None
+    return_code = None
+    rendered = None
 
+    def consume():
+        for q, tail, is_stdout in (
+            (stdout_queue, stdout_tail, True),
+            (stderr_queue, stderr_tail, False),
+        ):
+            for _ in range(500):
+                try:
+                    line = q.get_nowait()
+                except queue.Empty:
+                    break
+                line = redact(line).strip()
+                if not line:
+                    continue
+                if is_stdout:
+                    progress.feed(line)
+                if not line.startswith(("PROGRESS_TOTAL:", "PROGRESS_CURRENT:")):
+                    tail.append(line[:4000])
+
+    def refresh(final=False):
+        nonlocal bar, rendered
+        phase, count, detail, fraction, elapsed = progress.snapshot()
+        if final:
+            if progress.deadline is not None:
+                detail = progress.wait_label
+            phase = ("Execução concluída" if return_code == 0 else
+                     f"Execução não concluída (código {return_code})" if return_code is not None else
+                     "Falha na execução")
+            if return_code == 0 and progress.failed:
+                phase = "Execução encerrada com ocorrências"
+            if return_code != 0:
+                detail = (detail + " · " if detail else "") + "Consulte os detalhes da execução."
+            elif not progress.failed:
+                detail = ""
+        state = (phase, count, detail, fraction, elapsed)
+        if state == rendered:
+            return
+        previous = rendered or (None,)*5
+        if phase != previous[0]:
+            phase_slot.markdown("**" + phase + "**")
+        if count != previous[1]:
+            if count:
+                count_slot.text(count)
+            else:
+                count_slot.empty()
+        if fraction != previous[3]:
+            if fraction is not None:
+                if bar is None:
+                    bar = bar_slot.progress(fraction)
+                else:
+                    bar.progress(fraction)
+            elif bar is not None:
+                bar.empty()
+                bar = None
+        if detail != previous[2]:
+            if detail and live_output:
+                detail_slot.text(detail)
+            else:
+                detail_slot.empty()
+        if elapsed != previous[4]:
+            timer_slot.caption("Tempo decorrido: " + elapsed)
+        rendered = state
+
+    refresh()
     try:
         process = subprocess.Popen(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            stdin=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            cwd=str(ROOT_DIR),
-            bufsize=1,
-            env=script_env,
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            stdin=subprocess.DEVNULL, text=True, encoding="utf-8",
+            errors="replace", cwd=str(ROOT_DIR), bufsize=1, env=script_env,
         )
-
-        stdout_thread = Thread(
-            target=enqueue_output,
-            args=(process.stdout, stdout_queue),
-            daemon=True,
-        )
-        stderr_thread = Thread(
-            target=enqueue_output,
-            args=(process.stderr, stderr_queue),
-            daemon=True,
-        )
-
-        stdout_thread.start()
-        stderr_thread.start()
-
-        pending_lines = []
-        pending_chars = 0
-        last_flush = time.time()
-
-        FLUSH_LINE_COUNT = 20
-        FLUSH_CHAR_COUNT = 3000
-        FLUSH_SECONDS = 0.4
-        MAX_RENDER_LINES = 800
-
-        while True:
-            got_data = False
-
-            # Consumir stdout
-            while True:
-                try:
-                    line = stdout_queue.get_nowait()
-                    got_data = True
-                except queue.Empty:
-                    break
-
-                if line.startswith("PROGRESS_TOTAL:"):
-                    try:
-                        total_items = int(line.split(":", 1)[1].strip())
-                    except Exception:
-                        pass
-                    continue
-
-                if line.startswith("PROGRESS_CURRENT:"):
-                    try:
-                        current_item = int(line.split(":", 1)[1].strip())
-                    except Exception:
-                        current_item = 0
-
-                    # Só atualiza barra se foram passados
-                    if (
-                        ui_alive
-                        and total_items > 0
-                        and progress_bar is not None
-                        and status_container is not None
-                    ):
-                        ok1 = safe_ui_call(
-                            progress_bar.progress,
-                            min(current_item / total_items, 1.0),
-                        )
-                        ok2 = safe_ui_call(
-                            status_container.text,
-                            f"Processando item {current_item} de {total_items}..."
-                        )
-                        ui_alive = ok1 and ok2
-
-                    continue
-
-                full_stdout.append(line)
-                if live_output:
-                    pending_lines.append(line)
-                    pending_chars += len(line)
-
-            # Consumir stderr
-            while True:
-                try:
-                    err_line = stderr_queue.get_nowait()
-                    full_stderr.append(err_line)
-                    got_data = True
-                except queue.Empty:
-                    break
-
-            # Atualizar em lotes
-            should_flush = (
-                len(pending_lines) >= FLUSH_LINE_COUNT
-                or pending_chars >= FLUSH_CHAR_COUNT
-                or (pending_lines and (time.time() - last_flush) >= FLUSH_SECONDS)
-            )
-            if live_output and ui_alive and should_flush:
-                text_to_render = "".join(full_stdout[-MAX_RENDER_LINES:])
-                ui_alive = safe_ui_call(output_container.code, text_to_render)
-                pending_lines = []
-                pending_chars = 0
-                last_flush = time.time()
-
-            # Processo terminou?
-            if process.poll() is not None:
-                break
-
-            if not got_data:
-                time.sleep(0.05)
-
-            # Se a UI morreu, encerra o processo
-            if not ui_alive:
-                try:
-                    if process.poll() is None:
-                        process.terminate()
-                        try:
-                            process.wait(timeout=3)
-                        except subprocess.TimeoutExpired:
-                            process.kill()
-                except Exception:
-                    pass
-                return False
-        # Aguarda a leitura das mensagens finais do subprocesso
-        stdout_thread.join(timeout=2)
-        stderr_thread.join(timeout=2)
-
-        # Drenar filas restantes
-        while True:
-            try:
-                line = stdout_queue.get_nowait()
-                full_stdout.append(line)
-            except queue.Empty:
-                break
-
-        while True:
-            try:
-                line = stderr_queue.get_nowait()
-                full_stderr.append(line)
-            except queue.Empty:
-                break
-
+        threads = [
+            Thread(target=enqueue_output, args=(process.stdout, stdout_queue), daemon=True),
+            Thread(target=enqueue_output, args=(process.stderr, stderr_queue), daemon=True),
+        ]
+        for thread in threads:
+            thread.start()
+        while process.poll() is None:
+            consume()
+            now = time.monotonic()
+            if now - last_flush >= 0.25:
+                refresh()
+                last_flush = now
+            time.sleep(0.05)
+        for thread in threads:
+            thread.join(timeout=2)
+        while not stdout_queue.empty() or not stderr_queue.empty():
+            consume()
         return_code = process.wait()
-
-        if live_output and ui_alive and full_stdout:
-            safe_ui_call(output_container.code, "".join(full_stdout[-MAX_RENDER_LINES:]))
-
-        if (
-            ui_alive
-            and total_items > 0
-            and progress_bar is not None
-            and status_container is not None
-        ):
-            safe_ui_call(progress_bar.progress, 1.0)
-            safe_ui_call(status_container.text, "Processamento concluído.")
-
-        stderr_text = "".join(full_stderr).strip()
-
-        if return_code != 0:
-            msg = stderr_text or f"Script finalizou com código {return_code}."
-            safe_ui_call(error_container.error, f"Erro na execução:\n{msg}")
-            return False
-
-        if stderr_text:
-            safe_ui_call(
-                error_container.warning,
-                f"O script gerou mensagens em stderr:\n{stderr_text}"
-            )
-
-        return True
-
-    except Exception as e:
-        try:
-            if process and process.poll() is None:
+        refresh(final=True)
+    except Exception as exc:
+        stderr_tail.append(redact(str(exc))[:4000])
+        refresh(final=True)
+    finally:
+        if process is not None and process.poll() is None:
+            try:
                 process.terminate()
-        except Exception:
-            pass
-        safe_ui_call(error_container.error, f"Erro inesperado: {e}")
-        return False
+                process.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                process.kill()
+            except OSError:
+                pass
+
+    log = "\n".join(stdout_tail)
+    if stderr_tail:
+        log += "\n\n--- stderr ---\n" + "\n".join(stderr_tail)
+    if log_sink is not None:
+        log_sink.update({"log": log, "return_code": return_code})
+    elif log:
+        with st.expander("Detalhes da execução", expanded=False):
+            show_log(log, key=f"log_{selected_dataset}_{Path(script_path).stem}")
+    return return_code == 0
 
 
 # =========================================================
@@ -317,7 +249,7 @@ with st.sidebar.expander("Adicionar nova base"):
         placeholder="ex: adventureworks"
     )
 
-    if st.button("Criar base", use_container_width=True):
+    if st.button("Criar base"):
 
         name = new_dataset.strip()
 
@@ -363,39 +295,34 @@ if "dataset_connections" not in st.session_state:
 
 dataset_connections = st.session_state["dataset_connections"]
 
-step5_output_dir = DATA_DIR / "step5_output"
+# Credenciais globais da sessão; seleção de modelos por dataset.
+if "api_credentials" not in st.session_state:
+    st.session_state["api_credentials"] = {
+        cfg["api_key_env"]: os.getenv(cfg["api_key_env"], "")
+        for cfg in MODEL_CONFIGS.values()
+    }
+if "dataset_models" not in st.session_state:
+    st.session_state["dataset_models"] = {}
 
-som_files_exist = any([
-    (step5_output_dir / "mapa_interativo_refinado.html").exists(),
-    (step5_output_dir / "fig_top_macrothemes.png").exists(),
-    (step5_output_dir / "fig_umatrix_hex_colmeia.png").exists(),
-])
+steps = [
+    "0. Configurações",
+    "1. Extração",
+    "2. Filtragem",
+    "3. LLMs",
+    "4. Consistência",
+    "5. SOM",
+    "6. Regiões (opcional)",
+    "Informações Gerais",
+]
 
-if som_files_exist:
-    steps = [
-        "SOM",
-        "1. Extração",
-        "2. Filtragem",
-        "3. LLMs",
-        "4. Consistência",
-        "Informações Gerais",
-    ]
-else:
-    steps = [
-        "1. Extração",
-        "2. Filtragem",
-        "3. LLMs",
-        "4. Consistência",
-        "5. SOM",
-        "Informações Gerais",
-    ]
+# Define a página inicial somente na primeira visita/troca de dataset.
+# As interações na página não sobrescrevem a navegação manual.
+if st.session_state.get("navigation_dataset") != selected_dataset:
+    st.session_state["navigation_dataset"] = selected_dataset
+    has_map = (DATA_DIR / "step5_output" / "mapa_interativo_refinado.html").is_file()
+    st.session_state["pipeline_step"] = "5. SOM" if has_map else "0. Configurações"
 
-steps.insert(0, "0. Configurações")
-
-if "6. Regiões (opcional)" not in steps:
-    steps.append("6. Regiões (opcional)")
-
-step = st.sidebar.radio("Selecione o Step:", steps)
+step = st.sidebar.radio("Selecione o Step:", steps, key="pipeline_step")
 
 # =========================================================
 # Informações Gerais
@@ -463,6 +390,9 @@ quanto a convergência entre modelos diferentes.
 ### 5. SOM
 Agrupa os temas identificados em uma estrutura topológica bidimensional usando
 **Self-Organizing Maps**, facilitando a visualização de macrotemas, regiões densas e relações de proximidade entre conceitos.
+
+### 6. Regiões (opcional)
+Agrupa os neurônios de uma grade já treinada, sem refazer o SOM.
 """
     )
 
@@ -476,6 +406,7 @@ Agrupa os temas identificados em uma estrutura topológica bidimensional usando
 - **Step 3 — LLMs:** produção dos temas por tabela para cada modelo e execução.
 - **Step 4 — Consistência:** cálculo das métricas de estabilidade e concordância.
 - **Step 5 — SOM:** agrupamento temático e visualização da macroestrutura semântica da base.
+- **Step 6 — Regiões (opcional):** agrupamento de neurônios do SOM já treinado.
 """
     )
 
@@ -590,8 +521,7 @@ elif step == "0. Configurações":
 
         save_clicked = st.form_submit_button(
             "Testar e salvar conexão",
-            type="primary",
-            use_container_width=True
+            type="primary"
         )
 
     # =====================================================
@@ -686,27 +616,41 @@ elif step == "0. Configurações":
         st.warning("Nenhuma conexão configurada para este dataset.")
 
     # =====================================================
-    # CONFIGURAÇÕES FUTURAS
+    # MODELOS E CHAVES DE API
     # =====================================================
     st.divider()
-
-    st.subheader("Modelos de linguagem")
-
-    st.caption(
-        "Área reservada para configuração dos modelos "
-        "e das chaves de API."
+    st.subheader("Modelos e APIs")
+    credentials = st.session_state["api_credentials"]
+    selected_models = st.session_state["dataset_models"].get(
+        selected_dataset, list(MODEL_CONFIGS)
     )
-
-    st.divider()
-
-    st.subheader("Configurações do pipeline")
-
-    st.caption(
-        "Área reservada para configurações gerais "
-        "das etapas de processamento."
-    )
-
-
+    with st.form(key=f"api_config_{selected_dataset}"):
+        enabled = st.multiselect(
+            "Modelos para classificação (Step 3)",
+            list(MODEL_CONFIGS),
+            default=selected_models,
+            format_func=lambda m: MODEL_CONFIGS[m]["label"],
+        )
+        new_credentials = {}
+        for model_id, model in MODEL_CONFIGS.items():
+            env_name = model["api_key_env"]
+            label = model["label"] + " — chave de API"
+            if model_id == "OPENAI":
+                label = "OpenAI — chave de API (LLM e embeddings)"
+            new_credentials[env_name] = st.text_input(
+                label, type="password", value=credentials.get(env_name, ""),
+                key=f"api_form_{selected_dataset}_{model_id}",
+            ).strip()
+        st.caption("A chave OpenAI também é usada nos embeddings dos Steps 4 e 5, "
+                   "mesmo se GPT estiver desmarcado. Os modelos e parâmetros científicos permanecem os mesmos.")
+        save_api = st.form_submit_button("Salvar configurações", type="primary")
+    if save_api:
+        st.session_state["api_credentials"] = new_credentials
+        st.session_state["dataset_models"][selected_dataset] = enabled
+        st.success("Configurações salvas nesta sessão.")
+    st.caption("Chaves compartilhadas entre datasets durante a sessão; "
+               "seleção de modelos por dataset. Nenhuma chave é gravada no disco. "
+               "O .env continua opcional como configuração inicial.")
 
 
 # =========================================================
@@ -725,47 +669,13 @@ elif step == "1. Extração":
     # =====================================================
     # VERIFICAÇÃO DA CONFIGURAÇÃO
     # =====================================================
-    if not config:
+    extracted = output_file.is_file() or (output_dir / "metadata.json").is_file()
+    if config:
+        st.caption(f"{config['dbms']} · {config['database']} · {config['host']}:{config['port']}")
+    elif not extracted:
+        st.caption("Configure a conexão no Step 0 para iniciar a extração.")
 
-        st.warning(
-            "Configure a conexão com o banco no Step 0 "
-            "antes de executar a extração."
-        )
-
-    else:
-
-        st.success("Conexão configurada.")
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            st.write("**SGBD**")
-            st.write(config["dbms"])
-
-        with col2:
-            st.write("**Banco de dados**")
-            st.write(config["database"])
-
-        with col3:
-            st.write("**Servidor**")
-            st.write(f"{config['host']}:{config['port']}")
-
-        st.caption(
-            f"Diretório de saída: "
-            f"data/{selected_dataset}/step1_output/"
-        )
-
-    # =====================================================
-    # EXECUÇÃO
-    # =====================================================
-    st.divider()
-
-    if st.button(
-        "Executar extração",
-        type="primary",
-        disabled=config is None,
-        use_container_width=True
-    ):
+    if config and st.button("Executar extração", type="primary"):
 
         if config["dbms"] == "PostgreSQL":
 
@@ -785,41 +695,21 @@ elif step == "1. Extração":
             f"{prefix}_PASS": config["password"]
         }
 
-        progress_container = st.empty()
-        status_container = st.empty()
-        progress_bar = progress_container.progress(0.0)
-
-        status_container.text(
-            "Iniciando script de extração..."
-        )
-
         with st.spinner("Executando extração..."):
 
             ok = run_script(
                 script,
                 live_output=True,
-                progress_bar=progress_bar,
-                status_container=status_container,
                 extra_env=connection_env
             )
 
-        if ok and output_file.exists():
-
-            st.success("Extração concluída!")
-
-        elif ok:
+        if ok and not output_file.exists():
 
             st.error(
                 "O script terminou, mas o arquivo "
                 "de saída não foi encontrado."
             )
 
-        else:
-
-            st.error(
-                "A extração falhou. "
-                "Verifique os logs da execução."
-            )
 
     # =====================================================
     # RESULTADOS
@@ -836,21 +726,16 @@ elif step == "1. Extração":
 
             st.metric("Total de tabelas", len(df))
 
-            st.dataframe(
-                df,
-                use_container_width=True,
-                height=800
-            )
+            page_table(df, key=f"extract_{selected_dataset}")
 
         except Exception as e:
 
             st.warning(f"Falha ao abrir o CSV de saída: {e}")
 
+    elif extracted:
+        st.caption("Metadados extraídos disponíveis; CSV de resumo não encontrado.")
     else:
-
-        st.info(
-            "Nenhuma extração disponível para este dataset."
-        )
+        st.caption("Nenhuma extração disponível para este dataset.")
 
 
 # =========================================================
@@ -866,14 +751,31 @@ elif step == "2. Filtragem":
         with st.spinner("Executando filtragem..."):
             ok = run_script(script, live_output=True)
 
-        if ok:
-            st.success("Filtragem concluída!")
+    # Contagens reais dos arquivos já produzidos; não estima progresso.
+    import json
+    input_meta = DATA_DIR / "step1_output" / "metadata.json"
+    filtered_meta = DATA_DIR / "step2_output" / "metadata.json"
+    def metadata_count(path):
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+            return len(value) if isinstance(value, list) else None
+        except (OSError, ValueError):
+            return None
+    before, after = metadata_count(input_meta), metadata_count(filtered_meta)
+    if before is not None or after is not None:
+        a, b = st.columns(2)
+        if before is not None:
+            a.metric("Tabelas de entrada", before)
+        if after is not None:
+            b.metric("Tabelas após filtragem", after)
 
     report_file = DATA_DIR / "step2_output" / "relatorio_filtragem.md"
     if report_file.exists():
         try:
-            with open(report_file, "r", encoding="utf-8") as f:
-                st.markdown(f.read())
+            with st.expander("Relatório de filtragem"):
+                st.markdown(report_file.read_text(encoding="utf-8"))
+            st.download_button("Baixar relatório", report_file.read_bytes(),
+                               file_name=report_file.name, mime="text/markdown")
         except Exception as e:
             st.warning(f"Falha ao abrir relatório: {e}")
 # =========================================================
@@ -889,7 +791,9 @@ elif step == "3. LLMs":
     render_run_controls(
         data_dir=DATA_DIR,
         app_dir=APP_DIR,
-        run_script=run_script
+        run_script=run_script,
+        enabled_models=st.session_state["dataset_models"].get(selected_dataset, list(MODEL_CONFIGS)),
+        api_credentials=st.session_state["api_credentials"],
     )
 
     st.divider()
@@ -941,9 +845,6 @@ elif step == "4. Consistência":
         with st.spinner("Calculando consistência..."):
             ok = run_script(script, live_output=True)
 
-        if ok:
-            st.success("Análise concluída!")
-
     output_dir = DATA_DIR / "step4_output"
     if output_dir.exists():
         cols = st.columns(2)
@@ -958,85 +859,82 @@ elif step == "4. Consistência":
             if inter_img.exists():
                 st.image(str(inter_img), caption="Consistência Inter-Modelo")
 
-        hist_cols = st.columns(2)
-
 
         summary_file = output_dir / "summary_consistency.csv"
         if summary_file.exists():
             st.subheader("Resumo de Consistência")
             try:
                 df = pd.read_csv(summary_file)
-                st.dataframe(df, use_container_width=True)
+                page_table(df, key=f"consistency_{selected_dataset}")
 
-                st.divider()
+                with st.expander("Interpretação dos resultados", expanded=False):
+                    intra_df = df[df["Tipo"] == "INTRA"].copy()
+                    inter_df = df[df["Tipo"] == "INTER"].copy()
 
-                intra_df = df[df["Tipo"] == "INTRA"].copy()
-                inter_df = df[df["Tipo"] == "INTER"].copy()
+                    st.subheader("Como interpretar")
 
-                st.subheader("Como interpretar")
-
-                st.markdown(
-                    """
+                    st.markdown(
+                        """
 - **Hard Dice** mede a consistência **léxica**, isto é, quantos temas aparecem com palavras iguais entre execuções ou entre modelos.
 - **Soft Dice** mede a consistência **semântica**, isto é, o quanto os temas permanecem parecidos em significado mesmo quando mudam as palavras .
 - Valores próximos de **1.0** indicam alta similaridade; valores próximos de **0.0** indicam baixa similaridade.
-"""
-                )
+        """
+                        )
 
-                guide_df = pd.DataFrame(
-                    [
-                        ["0.80 – 1.00", "Muito consistente / alta similaridade"],
-                        ["0.60 – 0.79", "Consistente / boa similaridade"],
-                        ["0.40 – 0.59", "Moderadamente consistente"],
-                        ["0.20 – 0.39", "Pouco consistente"],
-                        ["0.00 – 0.19", "Muito pouco consistente"],
-                    ],
-                    columns=["Faixa", "Interpretação"],
-                )
-                st.dataframe(guide_df, use_container_width=True, hide_index=True)
-
-                st.divider()
-                st.subheader("Leitura dos resultados")
-
-                intra_df = df[df["Tipo"] == "INTRA"].sort_values("SoftDice_Sem_mean", ascending=False)
-                inter_df = df[df["Tipo"] == "INTER"].sort_values("SoftDice_Sem_mean", ascending=False)
-
-                if not intra_df.empty:
-                    st.markdown("### Intra-modelo")
-                    for _, row in intra_df.iterrows():
-                        st.markdown(f"- {interpret_pair(row)}")
-
-                if not inter_df.empty:
-                    st.markdown("### Inter-modelos")
-                    for _, row in inter_df.iterrows():
-                        st.markdown(f"- {interpret_pair(row)}")
-
-                st.divider()
-                st.subheader("Leitura rápida")
-
-                if not intra_df.empty:
-                    best_semantic_model = intra_df.iloc[0]
-                    best_lexical_model = intra_df.sort_values("HardDice_Lex_mean", ascending=False).iloc[0]
-
-                    st.info(
-                        f"O modelo mais estável semanticamente foi {best_semantic_model['Alvo']}, "
-                        f"com Soft Dice médio de {best_semantic_model['SoftDice_Sem_mean']:.3f}. "
-                        f"O mais estável lexicalmente foi {best_lexical_model['Alvo']}, "
-                        f"com Hard Dice médio de {best_lexical_model['HardDice_Lex_mean']:.3f}."
+                    guide_df = pd.DataFrame(
+                        [
+                            ["0.80 – 1.00", "Muito consistente / alta similaridade"],
+                            ["0.60 – 0.79", "Consistente / boa similaridade"],
+                            ["0.40 – 0.59", "Moderadamente consistente"],
+                            ["0.20 – 0.39", "Pouco consistente"],
+                            ["0.00 – 0.19", "Muito pouco consistente"],
+                        ],
+                        columns=["Faixa", "Interpretação"],
                     )
+                    st.table(guide_df)
 
-                if not inter_df.empty:
-                    best_inter_pair = inter_df.iloc[0]
-                    worst_inter_pair = inter_df.iloc[-1]
+                    st.divider()
+                    st.subheader("Leitura dos resultados")
 
-                    st.info(
-                        f"O par de modelos mais próximo semanticamente foi "
-                        f"{best_inter_pair['Alvo'].replace('__VS__', ' vs ')}, "
-                        f"com Soft Dice médio de {best_inter_pair['SoftDice_Sem_mean']:.3f}. "
-                        f"O par mais distante foi "
-                        f"{worst_inter_pair['Alvo'].replace('__VS__', ' vs ')}, "
-                        f"com Soft Dice médio de {worst_inter_pair['SoftDice_Sem_mean']:.3f}."
-                    )
+                    intra_df = df[df["Tipo"] == "INTRA"].sort_values("SoftDice_Sem_mean", ascending=False)
+                    inter_df = df[df["Tipo"] == "INTER"].sort_values("SoftDice_Sem_mean", ascending=False)
+
+                    if not intra_df.empty:
+                        st.markdown("### Intra-modelo")
+                        for _, row in intra_df.iterrows():
+                            st.markdown(f"- {interpret_pair(row)}")
+
+                    if not inter_df.empty:
+                        st.markdown("### Inter-modelos")
+                        for _, row in inter_df.iterrows():
+                            st.markdown(f"- {interpret_pair(row)}")
+
+                    st.divider()
+                    st.subheader("Leitura rápida")
+
+                    if not intra_df.empty:
+                        best_semantic_model = intra_df.iloc[0]
+                        best_lexical_model = intra_df.sort_values("HardDice_Lex_mean", ascending=False).iloc[0]
+
+                        st.info(
+                            f"O modelo mais estável semanticamente foi {best_semantic_model['Alvo']}, "
+                            f"com Soft Dice médio de {best_semantic_model['SoftDice_Sem_mean']:.3f}. "
+                            f"O mais estável lexicalmente foi {best_lexical_model['Alvo']}, "
+                            f"com Hard Dice médio de {best_lexical_model['HardDice_Lex_mean']:.3f}."
+                        )
+
+                    if not inter_df.empty:
+                        best_inter_pair = inter_df.iloc[0]
+                        worst_inter_pair = inter_df.iloc[-1]
+
+                        st.info(
+                            f"O par de modelos mais próximo semanticamente foi "
+                            f"{best_inter_pair['Alvo'].replace('__VS__', ' vs ')}, "
+                            f"com Soft Dice médio de {best_inter_pair['SoftDice_Sem_mean']:.3f}. "
+                            f"O par mais distante foi "
+                            f"{worst_inter_pair['Alvo'].replace('__VS__', ' vs ')}, "
+                            f"com Soft Dice médio de {worst_inter_pair['SoftDice_Sem_mean']:.3f}."
+                        )
 
             except Exception as e:
                 st.warning(f"Falha ao abrir summary_consistency.csv: {e}")

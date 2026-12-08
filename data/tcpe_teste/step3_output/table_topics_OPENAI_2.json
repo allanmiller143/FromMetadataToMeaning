@@ -1,8 +1,8 @@
 {
   "public.account_permission": [
     "permissões de acesso",
-    "contas de cliente",
-    "identificação de usuário"
+    "contas de clientes",
+    "identificação de usuários"
   ],
   "public.broker": [
     "broker de ativos",
@@ -11,8 +11,8 @@
   ],
   "public.cash_transaction": [
     "transações financeiras",
-    "valores de mercado",
-    "negociações de ações"
+    "detalhes de negociação",
+    "valores de ações"
   ],
   "public.charge": [
     "cobrança de tarifas",
@@ -56,18 +56,18 @@
   ],
   "public.exchange": [
     "mercados financeiros",
-    "ações negociadas",
+    "ações",
     "simulação de bolsas"
   ],
   "public.financial": [
     "análise financeira",
     "desempenho corporativo",
-    "indicadores econômicos"
+    "relatórios trimestrais"
   ],
   "public.holding": [
     "transações financeiras",
-    "preços de ativos",
-    "quantidade negociada"
+    "detalhes de holding",
+    "preços de ativos"
   ],
   "public.holding_history": [
     "histórico de holdings",
@@ -75,7 +75,7 @@
     "quantidade depois"
   ],
   "public.holding_summary": [
-    "resumo de investimentos",
+    "resumo de posições",
     "quantidade de ativos",
     "contas de clientes"
   ],
@@ -92,17 +92,17 @@
   "public.news_item": [
     "notícias",
     "resumos de notícias",
-    "autores de notícias"
+    "fontes de informação"
   ],
   "public.news_xref": [
-    "relação de notícias",
+    "referência de notícias",
     "associação de empresas",
-    "referência de itens de notícias"
+    "relacionamento de itens"
   ],
   "public.sector": [
     "setores econômicos",
-    "classificação de indústrias",
-    "categorias de mercado"
+    "classificação de setores",
+    "categorias de indústria"
   ],
   "public.security": [
     "análise de ações",
@@ -113,40 +113,5 @@
     "transações financeiras",
     "tipos de pagamento",
     "datas de vencimento"
-  ],
-  "public.taxrate": [
-    "taxas de imposto",
-    "classificação de imposto",
-    "renda tributável"
-  ],
-  "public.trade": [
-    "transações financeiras",
-    "cálculo de comissões",
-    "análise de preços de ações"
-  ],
-  "public.trade_history": [
-    "histórico de transações",
-    "dados de timestamp",
-    "identificação de transações"
-  ],
-  "public.trade_request": [
-    "solicitações de negociação",
-    "detalhes de transações",
-    "informações de corretoras"
-  ],
-  "public.trade_type": [
-    "tipos de negociação",
-    "transações de mercado",
-    "classificação de ordens"
-  ],
-  "public.watch_item": [
-    "itens de lista de vigilância",
-    "associações de segurança",
-    "monitoramento de ativos"
-  ],
-  "public.watch_list": [
-    "lista de clientes",
-    "monitoramento de clientes",
-    "gestão de watchlist"
   ]
 }

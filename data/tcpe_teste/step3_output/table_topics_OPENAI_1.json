@@ -11,8 +11,8 @@
   ],
   "public.cash_transaction": [
     "transações financeiras",
-    "detalhes de negociação",
-    "valores de ações"
+    "negociações de ações",
+    "valores monetários"
   ],
   "public.charge": [
     "cobrança de tarifas",
@@ -42,7 +42,7 @@
   "public.customer_account": [
     "contas de clientes",
     "informações de saldo",
-    "associação de corretoras"
+    "associações de corretoras"
   ],
   "public.customer_taxrate": [
     "taxas de imposto",
@@ -56,8 +56,8 @@
   ],
   "public.exchange": [
     "mercados financeiros",
-    "ações",
-    "simulação de bolsas"
+    "ações e símbolos",
+    "desempenho de bolsas"
   ],
   "public.financial": [
     "análise financeira",
@@ -66,8 +66,8 @@
   ],
   "public.holding": [
     "transações financeiras",
-    "preços de ativos",
-    "quantidade negociada"
+    "detalhes de holding",
+    "preços de ativos"
   ],
   "public.holding_history": [
     "histórico de holdings",
@@ -75,7 +75,7 @@
     "quantidade depois"
   ],
   "public.holding_summary": [
-    "resumo de posições",
+    "resumo de investimentos",
     "quantidade de ativos",
     "contas de clientes"
   ],
@@ -92,17 +92,17 @@
   "public.news_item": [
     "notícias",
     "resumos de notícias",
-    "autores de notícias"
+    "fontes de informação"
   ],
   "public.news_xref": [
-    "relação de notícias",
+    "referência de notícias",
     "associação de empresas",
-    "referência de itens de notícias"
+    "relacionamento de itens"
   ],
   "public.sector": [
     "setores econômicos",
-    "classificação de indústrias",
-    "categorias de mercado"
+    "classificação de setores",
+    "categorias de indústria"
   ],
   "public.security": [
     "análise de ações",
@@ -122,7 +122,7 @@
   "public.trade": [
     "transações financeiras",
     "cálculo de comissões",
-    "análise de preços de ações"
+    "análise de preços de ativos"
   ],
   "public.trade_history": [
     "histórico de transações",
@@ -141,12 +141,11 @@
   ],
   "public.watch_item": [
     "itens de lista de vigilância",
-    "associações de segurança",
-    "monitoramento de ativos"
+    "associação de segurança",
+    "identificação de símbolos"
   ],
   "public.watch_list": [
     "lista de observação",
-    "relacionamento com cliente",
-    "gestão de watchlist"
+    "relacionamento com cliente"
   ]
 }
